@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הַטִּירָה הַמַּלְכוּתִית לְאִלּוּף כְּלָבִים</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Rubik', 'sans-serif'],
+            serif: ['"Frank Ruhl Libre"', 'serif'],
+          },
+          colors: {
+            royal: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              800: '#5b21b6',
+              900: '#3b0764',
+              950: '#1e0538',
+            },
+            gold: {
+              100: '#fef9c3',
+              200: '#fef08a',
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      font-size: 21px;
+      line-height: 1.8;
+      background: radial-gradient(circle at 50% 12%, #4c1d95 0%, #2e1065 48%, #0f172a 100%);
+      min-height: 100vh;
+      margin: 0;
+      color: #1e1b4b;
+      overflow-x: hidden;
+    }
+
+    .nikkud {
+      line-height: 2;
+      letter-spacing: 0.01em;
+    }
+
+    /* אנימציות משחק */
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(24px); }
+    }
+    .cloud-drift {
+      animation: floatCloud 9s ease-in-out infinite;
+    }
+
+    @keyframes flagWave {
+      0%, 100% { transform: skewY(0deg) scaleX(1); }
+      50% { transform: skewY(-5deg) scaleX(0.94); }
+    }
+    .castle-flag {
+      transform-origin: right center;
+      animation: flagWave 2.2s ease-in-out infinite;
+    }
+
+    @keyframes dogBounce {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(-2deg); }
+    }
+    .dog-idle {
+      animation: dogBounce 2.5s ease-in-out infinite;
+    }
+
+    @keyframes wagTail {
+      0%, 100% { transform: rotate(-14deg); }
+      50% { transform: rotate(22deg); }
+    }
+    .dog-tail {
+      transform-origin: 132px 108px;
+      animation: wagTail 0.55s ease-in-out infinite;
+    }
+
+    @keyframes keySpinPop {
+      0% { transform: scale(0.3) rotate(-45deg); opacity: 0; }
+      70% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .key-earned {
+      animation: keySpinPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes screenEnter {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .screen-enter {
+      animation: screenEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* כפתורי תלת-ממד */
+    .game-btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
+      border: 3px solid #b45309;
+      box-shadow: 0 6px 0 #92400e, 0 10px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .game-btn-gold:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #92400e, 0 14px 24px rgba(0, 0, 0, 0.3);
+    }
+    .game-btn-gold:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #92400e;
+    }
+
+    .game-btn-purple {
+      background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+      border: 3px solid #3b0764;
+      box-shadow: 0 6px 0 #3b0764, 0 10px 18px rgba(0, 0, 0, 0.22);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .game-btn-purple:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #3b0764, 0 12px 22px rgba(0, 0, 0, 0.28);
+    }
+    .game-btn-purple:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #3b0764;
+    }
+
+    /* דלתות הטירה האינטראקטיביות במפת המשחק */
+    .castle-door-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .castle-door-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 18px 30px rgba(0, 0, 0, 0.32);
+    }
+
+    /* דלת גדולה נפתחת בסוף כל חדר */
+    .big-door-frame {
+      perspective: 1100px;
+    }
+    .big-door-leaf {
+      transition: transform 0.85s cubic-bezier(0.34, 1.4, 0.64, 1);
+      transform-origin: right center;
+    }
+    .big-door-leaf.is-open {
+      transform: rotateY(-105deg);
+    }
+
+    /* אריחי עצם למשחק המילים בחדר 2 */
+    .bone-tile {
+      position: relative;
+      border-radius: 9999px;
+      box-shadow: 0 4px 0 #d97706;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .bone-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    /* עיצוב ספר פתוח לתחנה 3 */
+    .storybook-page {
+      background: linear-gradient(90deg, #fefce8 0%, #fffbeb 92%, #fde68a 100%);
+      box-shadow: inset -12px 0 20px rgba(180, 83, 9, 0.08);
+    }
+
+    /* קונפטי */
+    .confetti {
+      position: fixed;
+      width: 13px;
+      height: 13px;
+      top: -20px;
+      z-index: 60;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: fallConfetti linear forwards;
+    }
+    @keyframes fallConfetti {
+      to {
+        transform: translateY(108vh) rotate(720deg);
+      }
+    }
+    /* הדפסה נקייה של התעודה הנבחרת בלבד */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .printing-this-cert, .printing-this-cert * {
+        visibility: visible;
+      }
+      .printing-this-cert {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: auto;
+        margin: 0;
+        padding: 28px;
+        box-shadow: none !important;
+        border: 10px double #ca8a04 !important;
+        background: #fffbeb !important;
+        z-index: 9999;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-gold-300 selection:text-royal-950">
+
+  <!-- רקע שמיים, ירח, כוכבים ועננים -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" class="w-full h-full object-cover opacity-35" preserveAspectRatio="xMidYMid slice">
+      <circle cx="150" cy="110" r="46" fill="#fef08a" />
+      <circle cx="172" cy="96" r="40" fill="#2e1065" />
+      <circle cx="340" cy="85" r="4" fill="#fef9c3" />
+      <circle cx="540" cy="130" r="3.5" fill="#fef9c3" />
+      <circle cx="790" cy="75" r="5" fill="#fef9c3" />
+      <circle cx="1060" cy="120" r="4" fill="#fef9c3" />
+      <circle cx="1290" cy="90" r="5" fill="#fef9c3" />
+      <g class="cloud-drift" fill="#6d28d9" opacity="0.55">
+        <ellipse cx="420" cy="180" rx="75" ry="26" />
+        <ellipse cx="465" cy="168" rx="50" ry="24" />
+        <ellipse cx="1050" cy="210" rx="85" ry="28" />
+        <ellipse cx="1005" cy="195" rx="52" ry="24" />
+      </g>
+      <path d="M0,900 L0,730 Q360,640 720,730 T1440,700 L1440,900 Z" fill="#1e0538" />
+    </svg>
+  </div>
+
+  <!-- מסגרת המשחק הראשית -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 py-4 sm:py-6">
+
+    <!-- סרגל ציוד עליון של משחק המחשב (HUD) -->
+    <header id="game-hud" class="hidden bg-royal-950/90 backdrop-blur-md text-white rounded-3xl border-3 border-gold-400 shadow-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="hud-dog-avatar" class="w-14 h-14 bg-royal-800 rounded-2xl border-2 border-gold-400 p-1 flex items-center justify-center shadow-inner"></div>
+        <div>
+          <div class="text-xs text-gold-300 font-bold nikkud">מְאַלְּפוֹת הַטִּירָה:</div>
+          <div id="hud-players-name" class="text-lg font-extrabold text-white truncate max-w-[180px] sm:max-w-[240px]"></div>
+        </div>
+      </div>
+
+      <!-- צרור מפתחות הזהב -->
+      <div class="flex items-center gap-2 bg-royal-900/90 px-4 py-2 rounded-2xl border border-royal-600">
+        <span class="text-base font-bold text-gold-200 ml-1 nikkud">מַפְתְּחוֹת:</span>
+        <div id="hud-keys-rack" class="flex items-center gap-1.5 text-2xl">
+          <span class="opacity-30 grayscale">🗝️</span>
+          <span class="opacity-30 grayscale">🗝️</span>
+          <span class="opacity-30 grayscale">🗝️</span>
+          <span class="opacity-30 grayscale">🗝️</span>
+        </div>
+      </div>
+
+      <!-- מונה חטיפי אילוף וכפתורי שליטה -->
+      <div class="flex items-center gap-2">
+        <div class="bg-amber-500/20 border border-amber-400 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="חֲטִיפֵי אִלּוּף שֶׁנֶּאֶסְפוּ">
+          <span class="text-xl">🦴</span>
+          <span id="hud-treats-count" class="font-black text-gold-300 text-lg">0</span>
+        </div>
+
+        <button type="button" onclick="showCompanionHint()"
+          class="px-3.5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-royal-950 font-extrabold text-base border-2 border-amber-600 transition flex items-center gap-1 nikkud"
+          title="קַבֵּל רֶמֶז מֵהַגּוּר הַמְּלַוֶּה">
+          <span>💡</span>
+          <span>רֶמֶז</span>
+        </button>
+
+        <button type="button" id="hud-map-btn" onclick="openCastleMap()"
+          class="hidden px-3.5 py-2 rounded-2xl bg-royal-700 hover:bg-royal-600 text-white font-bold text-base border-2 border-royal-400 transition flex items-center gap-1 nikkud">
+          <span>🏰</span>
+          <span>מַפַּת הַטִּירָה</span>
+        </button>
+
+        <button type="button" id="sound-toggle-btn" onclick="toggleSound()"
+          class="w-11 h-11 rounded-2xl bg-royal-800 hover:bg-royal-700 border-2 border-royal-500 flex items-center justify-center text-xl transition"
+          title="הַפְעֵל אוֹ הַשְׁתֵּק צְלִילִים">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- הודעת משוב / רמז צפה -->
+    <div id="feedback-banner" class="hidden mb-5 rounded-2xl p-4 border-3 shadow-xl flex items-center justify-between gap-3 screen-enter">
+      <div class="flex items-center gap-3">
+        <span id="feedback-icon" class="text-3xl">🐾</span>
+        <p id="feedback-text" class="font-bold text-lg sm:text-xl nikkud"></p>
+      </div>
+      <button type="button" onclick="hideToast()" class="px-3 py-1 rounded-xl bg-black/10 hover:bg-black/20 font-bold text-base">✕</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- דף הוראות פתיחה מנוקד ומעוצב                                        -->
+    <!-- =================================================================== -->
+    <section id="screen-instructions" class="bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-10 screen-enter">
+      <!-- כותרת עליונה ושם המשחק -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-2 bg-royal-100 text-royal-900 px-5 py-1.5 rounded-full font-extrabold text-lg border-2 border-royal-300 mb-3 nikkud">
+          <span>📜</span>
+          <span>דַּף הוֹרָאוֹת לַמִּשְׂחָק</span>
+        </div>
+        <h1 class="font-serif text-4xl sm:text-6xl font-black text-royal-950 mb-3 nikkud">
+          הַטִּירָה הַמַּלְכוּתִית לְאִלּוּף כְּלָבִים
+        </h1>
+        <p class="text-xl text-royal-800 max-w-2xl mx-auto nikkud">
+          מִשְׂחַק חֲדַר בְּרִיחָה דִּיגִיטָלִי מְהַנֶּה וּמְנֻקָּד לְתִרְגּוּל קְרִיאָה, הֲבָנָה וְכְתִיבָה!
+        </p>
+      </div>
+
+      <!-- פרטים בסיסיים -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-amber-50 rounded-3xl border-3 border-amber-300 p-5 flex items-start gap-4">
+          <div class="text-4xl">👧👦</div>
+          <div>
+            <h2 class="text-2xl font-black text-amber-950 mb-1 nikkud">גִּיל וּמִסְפַּר שַׂחְקָנִים</h2>
+            <p class="text-lg sm:text-xl text-amber-900 font-bold nikkud">
+              גִּיל: כִּתָּה ג׳ (בְּנֵי 8–9) &bull; 1–4 שַׂחְקָנִים
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-royal-50 rounded-3xl border-3 border-royal-200 p-5 flex items-start gap-4">
+          <div class="text-4xl">📦</div>
+          <div>
+            <h2 class="text-2xl font-black text-royal-950 mb-1 nikkud">תְּכוּלַת הַמִּשְׂחָק</h2>
+            <p class="text-lg text-royal-800 font-medium nikkud">
+              3 גּוּרִים מְלַוִּים (בּוֹנִי, לוּנָה, רֶקְס), 4 חֲדָרִים עִם דְּלָתוֹת נִפְתָּחוֹת, 4 מַפְתְּחוֹת זָהָב, חֲטִיפֵי אִלּוּף, וּתְעוּדוֹת הַצְטַיְּנוּת אִישִׁיּוֹת לְהַדְפָּסָה.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- מטרה לימודית ומטרת המשחק -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-emerald-50 rounded-3xl border-3 border-emerald-300 p-5">
+          <h2 class="text-2xl font-black text-emerald-950 mb-2 flex items-center gap-2 nikkud">
+            <span>🎓</span>
+            <span>מַטָּרָה לִמּוּדִית</span>
+          </h2>
+          <p class="text-lg text-emerald-900 nikkud">
+            לְחַזֵּק אֶת שֶׁטֶף הַקְּרִיאָה בְּפִירָמִידוֹת מְנֻקָּדוֹת, לְהַבְחִין בֵּין מִלִּים הוֹמוֹגְרָפִיּוֹת (מִלִּים שֶׁמַּשְׁמָעוּתָן מִשְׁתַּנָּה לְפִי הַנִּקּוּד), לְמַיֵּן מִלִּים אֲמִתִּיּוֹת מוּל מִלּוֹת תֶּפֶל, וּלְסַדֵּר מִשְׁפָּטִים לְסִפּוּר רָצִיף עִם הַבָּעָה בִּכְתָב.
+          </p>
+        </div>
+
+        <div class="bg-sky-50 rounded-3xl border-3 border-sky-300 p-5">
+          <h2 class="text-2xl font-black text-sky-950 mb-2 flex items-center gap-2 nikkud">
+            <span>🏆</span>
+            <span>מַטְּרַת הַמִּשְׂחָק</span>
+          </h2>
+          <p class="text-lg text-sky-900 nikkud">
+            לִפְתֹּר בְּהַצְלָחָה אֶת הַמְּשִׂימוֹת בְּאַרְבַּעַת חַדְרֵי הַטִּירָה, לִפְתֹּחַ אֶת כָּל 4 הַדְּלָתוֹת הַגְּדוֹלוֹת בְּעֶזְרַת הַקּוֹדִים הַסּוֹדִיִּים, לֶאֱסֹף 4 מַפְתְּחוֹת זָהָב וְלִפְתֹּחַ אֶת שַׁעַר הַמֶּלֶךְ!
+          </p>
+        </div>
+      </div>
+
+      <!-- מהלך המשחק -->
+      <div class="bg-gradient-to-b from-royal-50 to-white rounded-3xl border-3 border-royal-300 p-5 sm:p-6 mb-8">
+        <h2 class="text-2xl sm:text-3xl font-black text-royal-950 mb-4 flex items-center gap-2 nikkud">
+          <span>🗺️</span>
+          <span>מַהֲלַךְ הַמִּשְׂחָק</span>
+        </h2>
+        <ol class="space-y-3 text-lg sm:text-xl text-royal-900 nikkud">
+          <li class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-royal-100">
+            <span class="w-8 h-8 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">1</span>
+            <span><strong>הֲכָנָה:</strong> בּוֹחֲרִים גּוּר מְלַוֶּה, מַקְלִידִים אֶת שְׁמוֹת הַשַּׂחְקָנִים וּמְסַמְּנִים <strong>בַּת</strong> אוֹ <strong>בֵּן</strong> לְכָל מִשְׁתַּתֵּף.</span>
+          </li>
+          <li class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-royal-100">
+            <span class="w-8 h-8 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">2</span>
+            <span><strong>חֶדֶר 1 – 4 הַפִּירָמִידוֹת:</strong> קוֹרְאִים בְּקוֹל כָּל פִּירָמִידָה, עוֹנִים עַל שְׁאֵלָה קְצָרָה וּמְגַלִּים אֶת 4 הָאוֹתִיּוֹת שֶׁל קוֹד הַדֶּלֶת.</span>
+          </li>
+          <li class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-royal-100">
+            <span class="w-8 h-8 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">3</span>
+            <span><strong>חֶדֶר 2 – מְבוֹךְ הַמִּלִּים הַמִּתְחַפְּשׂוֹת:</strong> בּוֹחֲרִים לְכָל מִשְׁפָּט אֶת הַמִּלָּה הַמְּנֻקֶּדֶת הַנְּכוֹנָה מִתּוֹךְ צֶמֶד מִלִּים דּוֹמוֹת.</span>
+          </li>
+          <li class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-royal-100">
+            <span class="w-8 h-8 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">4</span>
+            <span><strong>חֶדֶר 3 – קַעֲרַת הָעֲצָמוֹת וּמִלּוֹת הַתֶּפֶל:</strong> מַכְנִיסִים לְקַעֲרַת הָאֹכֶל רַק עֲצָמוֹת עִם מִלִּים אֲמִתִּיּוֹת וּמַשְׁאִירִים בַּצַּד אֶת מִלּוֹת הַתֶּפֶל.</span>
+          </li>
+          <li class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-royal-100">
+            <span class="w-8 h-8 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">5</span>
+            <span><strong>חֶדֶר 4 – מִגְדַּל הַמְּאַלְּפִים:</strong> מְסַדְּרִים 5 מִשְׁפָּטִים לְסִפּוּר רָצִיף, כּוֹתְבִים עֵצַת זָהָב לְאִלּוּף וּפוֹתְחִים אֶת שַׁעַר הַמֶּלֶךְ לְקַבָּלַת הַתְּעוּדוֹת!</span>
+          </li>
+        </ol>
+        <p class="mt-4 text-base sm:text-lg text-amber-900 bg-amber-100 border-2 border-amber-300 rounded-2xl px-4 py-2.5 font-bold nikkud">
+          💡 <strong>טִיפּ:</strong> בְּכָל שָׁלָב אֶפְשָׁר לִלְחֹץ עַל כַּפְתּוֹר <strong>"💡 רֶמֶז"</strong> שֶׁלְּמַעְלָה כְּדֵי לְקַבֵּל עֶזְרָה מֵהַגּוּר הַמְּלַוֶּה!
+        </p>
+      </div>
+
+      <!-- כפתור המשך למסך הפתיחה -->
+      <div class="text-center">
+        <button type="button" onclick="openStartFromInstructions()"
+          class="game-btn-gold text-royal-950 font-black text-2xl sm:text-3xl px-12 py-4 rounded-3xl inline-flex items-center gap-3 nikkud">
+          <span>🐾</span>
+          <span>הֵבַנּוּ! לִבְחִירַת גּוּר וּמְשַׂחֲקִים</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- מסך פתיחה: בחירת גור מלווה, שמות משתתפים ומין (בן / בת)           -->
+    <!-- =================================================================== -->
+    <section id="screen-start" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-10 text-center screen-enter">
+      <div class="inline-flex items-center gap-2 bg-royal-100 text-royal-900 px-5 py-1.5 rounded-full font-extrabold text-lg border-2 border-royal-300 mb-3 nikkud">
+        <span>🐾</span>
+        <span>הֲכָנָה לַהַרְפַּתְקָה</span>
+      </div>
+      <h2 class="font-serif text-3xl sm:text-5xl font-black text-royal-950 mb-3 nikkud">
+        בַּחֲרוּ גּוּר מְלַוֶּה וּכְתְבוּ אֶת שְׁמוֹת הַמִּשְׁתַּתְּפִים
+      </h2>
+      <p class="text-xl text-royal-800 max-w-2xl mx-auto mb-6 nikkud">
+        כָּל מִשְׁתַּתֵּף וּמִשְׁתַּתֶּפֶת יְקַבְּלוּ בַּסּוֹף תְּעוּדַת הַצְטַיְּנוּת אִישִׁית!
+      </p>
+
+      <!-- בחירת גור מלווה -->
+      <div class="mb-8">
+        <h3 class="text-2xl font-black text-royal-950 mb-4 nikkud">1. מִי הַגּוּר שֶׁיְּלַוֶּה אֶתְכֶם?</h3>
+        <div id="puppy-selector-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto"></div>
+      </div>
+
+      <!-- שמות המשתתפים ומין (בן / בת) -->
+      <div class="bg-amber-50 rounded-3xl border-3 border-amber-300 p-5 sm:p-6 max-w-2xl mx-auto mb-8 text-right">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-2xl font-black text-amber-950 nikkud">2. שְׁמוֹת הַמְּשַׂחֲקִים:</h3>
+          <button type="button" onclick="addPlayerInput('', 'girl')"
+            class="px-4 py-2 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-extrabold text-base transition nikkud">
+            ➕ הוֹסֵף מִשְׁתַּתֵּף/ת
+          </button>
+        </div>
+        <div id="players-inputs-list" class="space-y-3"></div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-4">
+        <button type="button" onclick="switchScreen('instructions')"
+          class="px-7 py-4 rounded-3xl bg-royal-100 hover:bg-royal-200 text-royal-950 font-bold text-xl border-3 border-royal-300 inline-flex items-center gap-2 nikkud">
+          <span>📜</span>
+          <span>חֲזָרָה לַהוֹרָאוֹת</span>
+        </button>
+
+        <button type="button" onclick="startGame()"
+          class="game-btn-gold text-royal-950 font-black text-2xl sm:text-3xl px-12 py-4 rounded-3xl inline-flex items-center gap-3 nikkud">
+          <span>🏰</span>
+          <span>הִכָּנְסוּ לַטִּירָה!</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- מפת הטירה (4 חדרים ושער המלך)                                       -->
+    <!-- =================================================================== -->
+    <section id="screen-map" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-8 screen-enter">
+      <div class="text-center mb-6">
+        <span class="bg-royal-100 text-royal-900 px-4 py-1 rounded-full font-extrabold text-lg border-2 border-royal-300 nikkud">🗺️ מַפַּת הַטִּירָה הַמַּלְכוּתִית</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-black text-royal-950 mt-2 nikkud">בַּחֲרוּ חֶדֶר לִכְנִיסָה</h2>
+        <p class="text-xl text-royal-800 mt-1 nikkud">
+          יַחַד עִם <span class="companion-name-span font-black">בּוֹנִי</span>, פִּתְחוּ אֶת כָּל 4 הַדְּלָתוֹת וְאִסְפוּ אֶת מַפְתְּחוֹת הַזָּהָב!
+        </p>
+      </div>
+
+      <div id="castle-doors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"></div>
+
+      <!-- שער המלך הסופי -->
+      <div class="bg-gradient-to-b from-royal-900 to-royal-950 text-white rounded-3xl border-4 border-gold-400 p-6 text-center shadow-xl">
+        <div class="text-5xl mb-2">👑🏰🗝️</div>
+        <h3 class="text-2xl sm:text-3xl font-black text-gold-300 mb-2 nikkud">שַׁעַר הַמֶּלֶךְ הַגָּדוֹל</h3>
+        <p id="final-gate-status" class="text-lg sm:text-xl text-royal-100 mb-5 nikkud"></p>
+        <button type="button" id="open-victory-btn" onclick="openVictoryScreen()" disabled
+          class="game-btn-gold text-royal-950 font-black text-2xl px-10 py-4 rounded-3xl disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-2 nikkud">
+          <span>🎉</span>
+          <span>פְּתַח אֶת שַׁעַר הַמֶּלֶךְ וְקַבֵּל תְּעוּדוֹת!</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- חדר 1: חדר 4 הפירמידות (קוד: אִלּוּף)                               -->
+    <!-- =================================================================== -->
+    <section id="screen-room-1" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-8 screen-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-royal-100">
+        <div>
+          <span class="bg-royal-700 text-white px-4 py-1 rounded-full font-bold text-lg nikkud">חֶדֶר 1 מִתּוֹךְ 4</span>
+          <h2 class="text-3xl font-black text-royal-950 mt-1 nikkud">🔺 חֶדֶר 4 הַפִּירָמִידוֹת</h2>
+        </div>
+        <div class="bg-amber-100 px-4 py-2 rounded-2xl border-2 border-amber-400 font-bold text-amber-950 text-lg nikkud">
+          🎯 מַטָּרָה: לִקְרֹא 4 פִּירָמִידוֹת וְלַעֲנוֹת עַל שְׁאֵלָה קְצָרָה
+        </div>
+      </div>
+
+      <!-- לשוניות 4 הפירמידות -->
+      <div id="room1-pyramids-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6"></div>
+
+      <!-- אזור קריאת הפירמידה הפעילה -->
+      <div class="bg-royal-50 rounded-3xl border-3 border-royal-200 p-5 sm:p-6 text-center mb-6">
+        <h3 id="room1-pyramid-title" class="text-2xl sm:text-3xl font-black text-royal-950 mb-4 nikkud"></h3>
+        <div id="room1-pyramid-lines" class="space-y-3 max-w-2xl mx-auto mb-5"></div>
+
+        <!-- שאלת הבנה קצרה בסוף הפירמידה -->
+        <div id="room1-pyramid-question" class="hidden bg-amber-50 rounded-3xl border-3 border-amber-400 p-5 max-w-xl mx-auto mb-5"></div>
+
+        <button type="button" id="room1-step-btn" onclick="advancePyramid()"
+          class="game-btn-purple text-white font-black text-xl sm:text-2xl px-9 py-3.5 rounded-2xl inline-flex items-center gap-2 nikkud">
+          <span>🐾</span>
+          <span>הַמְשֵׁךְ לַשּׁוּרָה הַבָּאָה</span>
+        </button>
+      </div>
+
+      <!-- לוח הרכבת קוד 4 האותיות -->
+      <div id="room1-lock-panel" class="hidden bg-amber-50 rounded-3xl border-3 border-amber-400 p-5 sm:p-6 text-center mb-6">
+        <h3 class="text-2xl font-black text-amber-950 mb-2 nikkud">
+          🔑 גִּלִּיתֶם אֶת כָּל 4 הָאוֹתִיּוֹת! סַדְּרוּ אוֹתָן לַמִּלָּה הַסּוֹדִית:
+        </h3>
+        <div id="room1-code-slots" class="flex justify-center gap-3 my-4"></div>
+        <div id="room1-letter-buttons" class="flex justify-center gap-3 mb-4"></div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" onclick="resetRoom1Code()" class="px-5 py-2.5 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg nikkud">
+            🔄 נַקֵּה אוֹתִיּוֹת
+          </button>
+          <button type="button" onclick="solveRoom1()" class="game-btn-gold text-royal-950 font-black text-xl px-7 py-2.5 rounded-2xl nikkud">
+            ✅ אֲשֵׁר קוֹד וּפְתַח דֶּלֶת!
+          </button>
+        </div>
+      </div>
+
+      <!-- דלת גדולה בסוף חדר 1 -->
+      <div id="room1-door-stage"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- חדר 2: מבוך המילים המתחפשות (9 מילים הומוגרפיות -> קוד: פְּרָס)      -->
+    <!-- =================================================================== -->
+    <section id="screen-room-2" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-8 screen-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-royal-100">
+        <div>
+          <span class="bg-royal-700 text-white px-4 py-1 rounded-full font-bold text-lg nikkud">חֶדֶר 2 מִתּוֹךְ 4</span>
+          <h2 class="text-3xl font-black text-royal-950 mt-1 nikkud">🎭 מְבוֹךְ הַמִּלִּים הַמִּתְחַפְּשׂוֹת</h2>
+        </div>
+        <button type="button" onclick="resetRoom2()" class="px-4 py-2 rounded-2xl bg-royal-100 hover:bg-royal-200 text-royal-900 font-bold text-lg nikkud">
+          🔄 אִפּוּס מִשְׁפָּטִים
+        </button>
+      </div>
+
+      <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-4 sm:p-5 mb-6">
+        <p class="text-xl text-amber-950 font-bold nikkud">
+          🎭 <strong>מִלִּים שֶׁנִּכְתָּבוֹת אוֹתוֹ הַדָּבָר בְּלִי נִקּוּד — אֲבָל הַנִּקּוּד מְשַׁנֶּה אֶת הַמַּשְׁמָעוּת!</strong>
+          קִרְאוּ כָּל מִשְׁפָּט וּבַחֲרוּ אֶת הַמִּלָּה הַמְּנֻקֶּדֶת הַנְּכוֹנָה:
+        </p>
+      </div>
+
+      <div id="room2-homographs-list" class="space-y-4 mb-6"></div>
+
+      <div class="text-center mb-6">
+        <button type="button" onclick="checkRoom2Words()"
+          class="game-btn-purple text-white font-black text-2xl px-10 py-3.5 rounded-2xl inline-flex items-center gap-2 nikkud">
+          <span>🔍</span>
+          <span>בְּדֹק אֶת כָּל הַמִּלִּים וְקַבֵּל אֶת הַקּוֹד!</span>
+        </button>
+      </div>
+
+      <!-- דלת גדולה בסוף חדר 2 -->
+      <div id="room2-door-stage"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- חדר 3: קערת העצמות ומילות התפל (מילים אמיתיות מול תפל -> אַהֲבָה) -->
+    <!-- =================================================================== -->
+    <section id="screen-room-3" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-8 screen-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-royal-100">
+        <div>
+          <span class="bg-royal-700 text-white px-4 py-1 rounded-full font-bold text-lg nikkud">חֶדֶר 3 מִתּוֹךְ 4</span>
+          <h2 class="text-3xl font-black text-royal-950 mt-1 nikkud">🦴 קַעֲרַת הָעֲצָמוֹת וּמִלּוֹת הַתֶּפֶל</h2>
+        </div>
+        <div class="bg-amber-100 px-4 py-2 rounded-2xl border-2 border-amber-400 font-bold text-amber-950 text-lg nikkud">
+          🎯 מַטָּרָה: לְהַכְנִיס לְקַעֲרַת הָאֹכֶל רַק עֲצָמוֹת עִם מִלִּים אֲמִתִּיּוֹת
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-4 sm:p-5 mb-6">
+        <p class="text-xl text-amber-950 font-bold nikkud">
+          🐶 <strong>עִזְרוּ לַגּוּר <span class="companion-name-span">בּוֹנִי</span> לֶאֱכֹל רַק מִלִּים אֲמִתִּיּוֹת!</strong>
+          עַל כָּל עֶצֶם כְּתוּבָה מִלָּה. אִם זוֹ <strong>מִלָּה אֲמִתִּית בְּעִבְרִית</strong> — הַכְנִיסוּ אוֹתָהּ לְקַעֲרַת הָאֹכֶל 🥣. אִם זוֹ <strong>מִלַּת תֶּפֶל</strong> (מִלָּה מֻמְצֵאת בְּלִי מַשְׁמָעוּת) — הַשְׁאִירוּ אוֹתָהּ בַּצַּד 🚫!
+        </p>
+      </div>
+
+      <!-- תצוגת קערת האוכל החיה של הגור -->
+      <div class="bg-gradient-to-b from-amber-100 to-orange-100 rounded-3xl border-4 border-amber-500 p-5 mb-6 text-center shadow-inner">
+        <div class="text-2xl font-black text-amber-950 mb-3 flex items-center justify-center gap-2 nikkud">
+          <span>🥣</span>
+          <span>קַעֲרַת הָאֹכֶל שֶׁל הַגּוּר (עֲצָמוֹת שֶׁנִּבְחֲרוּ):</span>
+        </div>
+        <div id="room3-bowl-contents" class="min-h-[68px] flex flex-wrap items-center justify-center gap-2.5">
+        </div>
+      </div>
+
+      <!-- רשימת העצמות למיון -->
+      <div id="room3-bones-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      </div>
+
+      <div class="text-center mb-6">
+        <button type="button" onclick="checkRoom3Bones()"
+          class="game-btn-purple text-white font-black text-2xl px-10 py-3.5 rounded-2xl inline-flex items-center gap-2 nikkud">
+          <span>🔍</span>
+          <span>בְּדֹק אֶת הַקַּעֲרָה וְקַבֵּל אֶת קוֹד הַדֶּלֶת!</span>
+        </button>
+      </div>
+
+      <!-- דלת גדולה בסוף חדר 3 -->
+      <div id="room3-door-stage"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- חדר 4: מגדל המאלפים (סידור משפטים קצרים לסיפור + עצת זהב)          -->
+    <!-- =================================================================== -->
+    <section id="screen-room-4" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-8 screen-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-royal-100">
+        <div>
+          <span class="bg-royal-700 text-white px-4 py-1 rounded-full font-bold text-lg nikkud">חֶדֶר 4 מִתּוֹךְ 4</span>
+          <h2 class="text-3xl font-black text-royal-950 mt-1 nikkud">👑 מִגְדַּל הַמְּאַלְּפִים הָעֶלְיוֹן</h2>
+        </div>
+        <div class="bg-amber-100 px-4 py-2 rounded-2xl border-2 border-amber-400 font-bold text-amber-950 text-lg nikkud">
+          🎯 מַטָּרָה: לְסַדֵּר אֶת הַמִּשְׁפָּטִים לְסִפּוּר רָצִיף וְלִכְתֹּב עֵצַת זָהָב
+        </div>
+      </div>
+
+      <!-- חלק א: סידור 5 משפטים לסיפור שלם לפי הסדר הכרונולוגי -->
+      <div class="bg-royal-50 rounded-3xl p-5 sm:p-6 border-3 border-royal-200 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-2xl font-extrabold text-royal-950 nikkud">
+            1. סַדְּרוּ אֶת הַמִּשְׁפָּטִים לְסִפּוּר שָׁלֵם (מֵהַהַתְחָלָה וְעַד הַסּוֹף):
+          </h3>
+          <button type="button" onclick="resetRoom4Story()" class="px-4 py-1.5 rounded-xl bg-white hover:bg-royal-100 text-royal-800 border-2 border-royal-300 font-bold text-lg nikkud">
+            🔄 נַקֵּה סִפּוּר
+          </button>
+        </div>
+
+        <p class="text-lg text-royal-800 mb-4 nikkud">
+          לַחֲצוּ עַל הַמִּשְׁפָּטִים מֵהַמַּחְסָן לְפִי סֵדֶר הַהִתְרַחֲשׁוּת בַּסִּפּוּר. אֶפְשָׁר לִלְחֹץ עַל מִשְׁפָּט שֶׁבְּסִפּוּר כְּדֵי לְהַחְזִיר אוֹתוֹ!
+        </p>
+
+        <!-- אזור בניית הסיפור המדורג (1 עד 5) -->
+        <div class="bg-white rounded-3xl border-3 border-royal-400 p-4 sm:p-5 mb-5 shadow-inner">
+          <div class="text-lg font-black text-royal-900 mb-3 flex items-center gap-2 nikkud">
+            <span>📖</span>
+            <span>הַסִּפּוּר שֶׁלָּנוּ לְפִי הַסֵּדֶר:</span>
+          </div>
+          <div id="room4-story-slots" class="space-y-2.5">
+          </div>
+        </div>
+
+        <!-- מחסן המשפטים המבולבלים -->
+        <div class="text-lg font-extrabold text-royal-900 mb-2 nikkud">
+          🧩 מַחְסַן הַמִּשְׁפָּטִים הַמְּבֻלְבָּלִים (לַחֲצוּ עַל הַמִּשְׁפָּט הַבָּא בַּסִּפּוּר):
+        </div>
+        <div id="room4-sentences-pool" class="space-y-2.5">
+        </div>
+      </div>
+
+      <!-- חלק ב: כתיבת עצת זהב אישית עם כפתורי השראה -->
+      <div class="bg-amber-50 rounded-3xl p-5 sm:p-6 border-3 border-amber-300 mb-6">
+        <h3 class="text-2xl font-extrabold text-amber-950 mb-2 nikkud">
+          2. עֵצַת הַזָּהָב שֶׁלִּי לְאִלּוּף כְּלָבִים ✍️
+        </h3>
+        <p class="text-lg sm:text-xl text-amber-900 mb-3 nikkud">
+          כִּתְבוּ עֵצָה טוֹבָה אַחַת שֶׁתּוֹפִיעַ עַל הַתְּעוּדָה שֶׁלָּכֶם! אֶפְשָׁר לְהֵעָזֵר בַּמִּלִּים שֶׁלְּמַטָּה:
+        </p>
+
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button type="button" onclick="appendStarterPhrase('חָשׁוּב לָתֵת לַכֶּלֶב ')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg nikkud">+ חָשׁוּב לָתֵת לַכֶּלֶב</button>
+          <button type="button" onclick="appendStarterPhrase('סַבְלָנוּת וְאַהֲבָה ')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg nikkud">+ סַבְלָנוּת וְאַהֲבָה</button>
+          <button type="button" onclick="appendStarterPhrase('חִזּוּק חִיּוּבִי וּפְרָס ')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg nikkud">+ חִזּוּק חִיּוּבִי וּפְרָס</button>
+          <button type="button" onclick="appendStarterPhrase('מַיִם טְרִיִּים וְטִיּוּלִים!')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg nikkud">+ מַיִם טְרִיִּים וְטִיּוּלִים!</button>
+        </div>
+
+        <textarea id="room4-golden-tip" rows="2" placeholder="הַקְלִידוּ כָּאן אֶת עֵצַת הַזָּהָב שֶׁלָּכֶם..."
+          class="w-full text-xl sm:text-2xl p-4 rounded-2xl border-3 border-amber-400 focus:border-royal-700 focus:outline-none bg-white font-semibold text-royal-950"></textarea>
+      </div>
+
+      <div class="text-center mb-6">
+        <button type="button" onclick="checkRoom4StoryAndTip()"
+          class="game-btn-purple text-white font-black text-2xl px-10 py-3.5 rounded-2xl inline-flex items-center gap-2 nikkud">
+          <span>🔍</span>
+          <span>בְּדֹק סִפּוּר וְעֵצָה וְקַבֵּל אֶת הַקּוֹד!</span>
+        </button>
+      </div>
+
+      <!-- דלת גדולה בסוף חדר 4 -->
+      <div id="room4-door-stage"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- מסך ניצחון ותעודות הסמכה אישיות נפרדות לכל משתתף/ת                -->
+    <!-- =================================================================== -->
+    <section id="screen-victory" class="hidden screen-enter">
+      <div class="bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 text-center mb-6 no-print">
+        <div class="text-5xl mb-2">🎉👑🐶🎊</div>
+        <h2 class="text-3xl sm:text-4xl font-black text-royal-950 mb-1 nikkud">
+          כָּל הַכָּבוֹד! אֲסַפְתֶּם אֶת כָּל 4 מַפְתְּחוֹת הַזָּהָב וּפְתַחְתֶּם אֶת שַׁעַר הַמֶּלֶךְ!
+        </h2>
+        <p class="text-xl text-royal-800 nikkud">
+          לְכָל מִשְׁתַּתֵּף וּמִשְׁתַּתֶּפֶת הוּכְנָה תְּעוּדָה אִישִׁית נִפְרֶדֶת. לַחֲצוּ עַל כַּפְתּוֹר הַהַדְפָּסָה שֶׁל כָּל תְּעוּדָה:
+        </p>
+      </div>
+
+      <!-- מכולה לתעודות הנפרדות -->
+      <div id="certificates-list-container" class="space-y-8">
+      </div>
+
+      <!-- כפתורי ניווט כלליים בסיום -->
+      <div class="flex flex-wrap justify-center gap-4 mt-8 no-print">
+        <button type="button" onclick="openCastleMap()"
+          class="px-7 py-4 rounded-3xl bg-white hover:bg-royal-50 text-royal-950 font-bold text-xl border-3 border-royal-400 inline-flex items-center gap-2 nikkud">
+          <span>🏰</span>
+          <span>חֲזָרָה לְמַפַּת הַטִּירָה</span>
+        </button>
+
+        <button type="button" onclick="restartWholeGame()"
+          class="game-btn-purple text-white font-bold text-xl px-7 py-4 rounded-3xl inline-flex items-center gap-2 nikkud">
+          <span>🔁</span>
+          <span>מִשְׂחָק חָדָשׁ</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- מנוע המשחק ב-JavaScript -->
+  <script>
+    // =========================================================================
+    // מצב המשחק ונתוני הבסיס
+    // =========================================================================
+    const state = {
+      screen: 'instructions',
+      puppyKey: 'boni',
+      players: [],
+      soundOn: true,
+      keys: [false, false, false, false],
+      doorOpened: [false, false, false, false],
+      treats: 0,
+      activePyramidIdx: 0,
+      pyramidSteps: [1, 1, 1, 1],
+      pyramidQuestionOpen: [false, false, false, false],
+      pyramidAnsweredIdx: [null, null, null, null],
+      pyramidsDone: [false, false, false, false],
+      r1EnteredCode: [],
+      r2Order: [],
+      r2Choices: [],
+      r2Checked: false,
+      r2UnlockedCode: false,
+      r3Decisions: [],
+      r3Checked: false,
+      r3UnlockedCode: false,
+      r4PickedSentences: [],
+      r4Checked: false,
+      r4UnlockedCode: false,
+      goldenTip: ''
+    };
+
+    const PUPPIES = {
+      boni: {
+        name: 'בּוֹנִי',
+        trait: 'גּוּר זָהֹב חָרוּץ וְסַקְרָן',
+        coat: '#f59e0b',
+        ear: '#b45309',
+        collar: '#7c3aed'
+      },
+      luna: {
+        name: 'לוּנָה',
+        trait: 'גּוּרָה חֲכָמָה וַעֲדִינָה',
+        coat: '#fde68a',
+        ear: '#d97706',
+        collar: '#ec4899'
+      },
+      rex: {
+        name: 'רֶקְס',
+        trait: 'גּוּר אַמִּיץ וְנֶאֱמָן',
+        coat: '#d97706',
+        ear: '#78350f',
+        collar: '#10b981'
+      }
+    };
+
+    // =========================================================================
+    // מנוע שמע ומוזיקת רקע מלכותית (WAV מובנה בזיכרון + Web Audio API)
+    // =========================================================================
+    let audioCtx = null;
+    let bgMusicInterval = null;
+    let musicOn = false;
+    let musicStep = 0;
+    const wavBlobCache = {};
+
+    function getWavDataUrl(key, sampleRate, durationSec, renderSampleFn) {
+      if (wavBlobCache[key]) return wavBlobCache[key];
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        let sample = renderSampleFn(t, durationSec);
+        sample = Math.max(-1, Math.min(1, sample));
+        view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+      }
+
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      const url = URL.createObjectURL(blob);
+      wavBlobCache[key] = url;
+      return url;
+    }
+
+    function playHtml5Audio(url, volume = 0.85) {
+      try {
+        const el = new Audio(url);
+        el.volume = Math.max(0, Math.min(1, volume));
+        const p = el.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function unlockAudioOnFirstGesture() {
+      const ctx = ensureAudioCtx();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+    }
+
+    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(evt => {
+      document.addEventListener(evt, unlockAudioOnFirstGesture, { passive: true });
+    });
+
+    function playTone(freq, duration = 0.25, type = 'sine', volume = 0.25, delay = 0) {
+      if (!state.soundOn) return;
+      const runTone = () => {
+        const url = getWavDataUrl(`tone_${Math.round(freq)}_${Math.round(duration * 100)}_${type}`, 22050, duration, (t, dur) => {
+          const env = Math.min(1, t / 0.015) * Math.pow(Math.max(0, 1 - t / dur), 1.4);
+          const phase = 2 * Math.PI * freq * t;
+          let wave = Math.sin(phase);
+          if (type === 'triangle') {
+            wave = (2 / Math.PI) * Math.asin(Math.sin(phase));
+          } else if (type === 'sawtooth') {
+            wave = 2 * ((freq * t) % 1) - 1;
+          } else if (type === 'square') {
+            wave = Math.sin(phase) >= 0 ? 0.7 : -0.7;
+          }
+          return wave * env * 0.75;
+        });
+        playHtml5Audio(url, Math.min(1, volume * 2.2));
+      };
+      if (delay > 0) {
+        setTimeout(runTone, delay * 1000);
+      } else {
+        runTone();
+      }
+    }
+
+    function playSuccessSound() {
+      playTone(523.25, 0.2, 'triangle', 0.35, 0);
+      playTone(659.25, 0.2, 'triangle', 0.35, 0.13);
+      playTone(783.99, 0.35, 'triangle', 0.4, 0.26);
+    }
+
+    function playErrorSound() {
+      playTone(240, 0.24, 'sawtooth', 0.28, 0);
+      playTone(185, 0.3, 'sawtooth', 0.28, 0.16);
+    }
+
+    // צליל מחיאות כפיים של ניצחון בסיום המשחק
+    function playVictoryApplauseSound() {
+      if (!state.soundOn) return;
+      const applauseUrl = getWavDataUrl('victory_applause_claps_v1', 22050, 2.2, (t) => {
+        let out = 0;
+        const clapBeats = [
+          0.00, 0.14, 0.28, 0.42, 0.56, 0.70, 0.84, 0.98,
+          1.11, 1.23, 1.35, 1.47, 1.59, 1.70, 1.81, 1.92, 2.02
+        ];
+
+        for (let b = 0; b < clapBeats.length; b++) {
+          const startT = clapBeats[b];
+          const dt = t - startT;
+          if (dt >= 0 && dt < 0.11) {
+            const clapEnv = Math.exp(-dt * 48) * Math.min(1, dt / 0.004);
+            // סינתוז מחיאת כף משולב: תדר גוף נמוך + צליל כף גבוה + רחש עדין דמוי מחיאה
+            const bodyTone = Math.sin(2 * Math.PI * (240 + (b % 3) * 35) * dt);
+            const slapTone = Math.sin(2 * Math.PI * (1450 + (b % 4) * 180) * dt);
+            const pseudoNoise = Math.sin(2 * Math.PI * (3127 * (b + 1) * dt + Math.sin(dt * 910) * 6));
+            out += (bodyTone * 0.45 + slapTone * 0.35 + pseudoNoise * 0.55) * clapEnv * 1.15;
+          }
+        }
+
+        // מניעת קטיעה חדה בסוף הקטע
+        const fadeOut = t > 1.95 ? Math.max(0, (2.2 - t) / 0.25) : 1;
+        return out * fadeOut;
+      });
+      playHtml5Audio(applauseUrl, 0.95);
+    }
+
+    function playCastleDoorSound() {
+      if (!state.soundOn) return;
+      const doorUrl = getWavDataUrl('castle_door_open_v1', 22050, 1.55, (t) => {
+        let out = 0;
+
+        // 1. נקישת בריח ומנעול ברזל (0.0 - 0.18 שניות)
+        if (t < 0.18) {
+          const clankEnv = Math.exp(-t * 32);
+          out += (Math.sin(2 * Math.PI * 880 * t) + 0.6 * Math.sin(2 * Math.PI * 520 * t)) * clankEnv * 0.55;
+        }
+
+        // 2. חריקת צירי עץ וברזל של דלת טירה (0.16 - 1.05 שניות)
+        if (t >= 0.16 && t <= 1.05) {
+          const ct = t - 0.16;
+          const creakEnv = Math.sin(Math.PI * (ct / 0.89));
+          const pitch1 = 155 - 45 * Math.sin(ct * 5.5) + 25 * ct;
+          const saw1 = 2 * ((pitch1 * ct) % 1) - 1;
+          const saw2 = 2 * (((pitch1 * 1.48) * ct) % 1) - 1;
+          const flutter = 0.65 + 0.35 * Math.sin(2 * Math.PI * 19 * ct);
+          out += (saw1 * 0.45 + saw2 * 0.35) * creakEnv * flutter * 0.65;
+        }
+
+        // 3. חבטת פתיחה עמוקה של דלת העץ הכבדה (0.98 - 1.32 שניות)
+        if (t >= 0.98 && t <= 1.32) {
+          const tt = t - 0.98;
+          const thudEnv = Math.exp(-tt * 14);
+          const thudFreq = 115 * Math.exp(-tt * 4.5);
+          out += Math.sin(2 * Math.PI * thudFreq * tt) * thudEnv * 0.85;
+        }
+
+        // 4. תרועת מפתח זהב מלכותית (1.12 - 1.55 שניות)
+        if (t >= 1.12) {
+          const ft = t - 1.12;
+          const fanfareFreq = ft < 0.14 ? 587.33 : (ft < 0.28 ? 783.99 : 1046.5);
+          const localT = ft < 0.14 ? ft : (ft < 0.28 ? ft - 0.14 : ft - 0.28);
+          const fEnv = Math.exp(-localT * 6);
+          const tri = (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * fanfareFreq * ft));
+          out += tri * fEnv * 0.55;
+        }
+
+        return out;
+      });
+      playHtml5Audio(doorUrl, 0.95);
+    }
+
+    function playMusicNote(freq, bassFreq) {
+      if (!musicOn) return;
+      const key = `music_${Math.round(freq)}_${Math.round(bassFreq || 0)}`;
+      const noteUrl = getWavDataUrl(key, 22050, 0.52, (t, dur) => {
+        const env = Math.min(1, t / 0.02) * Math.pow(Math.max(0, 1 - t / dur), 1.6);
+        const tri = (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * freq * t));
+        const overtone = 0.28 * Math.sin(2 * Math.PI * (freq * 2) * t);
+        let sample = (tri + overtone) * env * 0.5;
+        if (bassFreq) {
+          const bassEnv = Math.min(1, t / 0.03) * Math.pow(Math.max(0, 1 - t / dur), 1.2);
+          sample += Math.sin(2 * Math.PI * bassFreq * t) * bassEnv * 0.42;
+        }
+        return sample;
+      });
+      playHtml5Audio(noteUrl, 0.65);
+    }
+
+    function startBgMusic() {
+      musicOn = true;
+      updateMusicButtonUI();
+      if (bgMusicInterval) return;
+
+      const melody = [
+        [523.25, 130.81], [659.25, null], [783.99, null], [659.25, null],
+        [587.33, 146.83], [698.46, null], [880.00, null], [698.46, null],
+        [493.88, 123.47], [587.33, null], [783.99, null], [587.33, null],
+        [523.25, 130.81], [659.25, null], [523.25, null], [392.00, null]
+      ];
+
+      const tick = () => {
+        if (!musicOn) return;
+        const [note, bass] = melody[musicStep % melody.length];
+        playMusicNote(note, bass);
+        musicStep++;
+      };
+      tick();
+      bgMusicInterval = setInterval(tick, 500);
+    }
+
+    function getPuppySVG(key, animate = true) {
+      const p = PUPPIES[key] || PUPPIES.boni;
+      return `
+        <svg viewBox="0 0 160 150" class="w-full h-full ${animate ? 'dog-idle' : ''}" aria-hidden="true">
+          <path class="${animate ? 'dog-tail' : ''}" d="M126,108 Q150,86 144,68" stroke="${p.ear}" stroke-width="11" stroke-linecap="round" fill="none" />
+          <ellipse cx="85" cy="112" rx="38" ry="26" fill="${p.coat}" stroke="#3b0764" stroke-width="3" />
+          <rect x="62" y="122" width="14" height="22" rx="7" fill="${p.coat}" stroke="#3b0764" stroke-width="3" />
+          <rect x="96" y="122" width="14" height="22" rx="7" fill="${p.coat}" stroke="#3b0764" stroke-width="3" />
+          <path d="M52,85 Q82,96 112,85" stroke="${p.collar}" stroke-width="9" stroke-linecap="round" fill="none" />
+          <circle cx="82" cy="92" r="6" fill="#fde047" stroke="#92400e" stroke-width="2" />
+          <ellipse cx="42" cy="64" rx="13" ry="24" transform="rotate(16 42 64)" fill="${p.ear}" stroke="#3b0764" stroke-width="3" />
+          <ellipse cx="122" cy="64" rx="13" ry="24" transform="rotate(-16 122 64)" fill="${p.ear}" stroke="#3b0764" stroke-width="3" />
+          <circle cx="82" cy="62" r="34" fill="${p.coat}" stroke="#3b0764" stroke-width="3" />
+          <circle cx="70" cy="56" r="5" fill="#1e1b4b" />
+          <circle cx="68.5" cy="54.5" r="1.8" fill="#ffffff" />
+          <circle cx="94" cy="56" r="5" fill="#1e1b4b" />
+          <circle cx="92.5" cy="54.5" r="1.8" fill="#ffffff" />
+          <ellipse cx="82" cy="70" rx="14" ry="10" fill="#fef3c7" />
+          <ellipse cx="82" cy="66" rx="6" ry="4.5" fill="#1e1b4b" />
+          <path d="M74,75 Q82,83 90,75" stroke="#1e1b4b" stroke-width="2.5" fill="none" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    const DOORS_INFO = [
+      {
+        id: 1,
+        title: 'חֶדֶר 4 הַפִּירָמִידוֹת',
+        subtitle: 'קְרִיאָה בְּשֶׁטֶף וְגִלּוּי 4 אוֹתִיּוֹת',
+        icon: '🔺',
+        color: 'from-purple-700 to-indigo-900',
+        code: 'אִלּוּף'
+      },
+      {
+        id: 2,
+        title: 'מְבוֹךְ הַמִּלִּים הַמִּתְחַפְּשׂוֹת',
+        subtitle: 'מִלִּים הוֹמוֹגְרָפִיּוֹת עִם נִקּוּד שׁוֹנֶה',
+        icon: '🎭',
+        color: 'from-amber-600 to-orange-800',
+        code: 'פְּרָס'
+      },
+      {
+        id: 3,
+        title: 'קַעֲרַת הָעֲצָמוֹת וּמִלּוֹת הַתֶּפֶל',
+        subtitle: 'מִיּוּן מִלִּים אֲמִתִּיּוֹת מוּל תֶּפֶל',
+        icon: '🦴',
+        color: 'from-emerald-600 to-teal-900',
+        code: 'אַהֲבָה'
+      },
+      {
+        id: 4,
+        title: 'מִגְדַּל הַמְּאַלְּפִים',
+        subtitle: 'סִדּוּר סִפּוּר וּכְתִיבַת עֵצַת זָהָב',
+        icon: '👑',
+        color: 'from-rose-600 to-purple-900',
+        code: 'שִׂמְחָה'
+      }
+    ];
+
+    const ROOM_HINTS = {
+      map: 'לַחֲצוּ עַל אַחַת מֵאַרְבַּע הַדְּלָתוֹת בְּמַפַּת הַטִּירָה כְּדֵי לְהִכָּנֵס לַחֶדֶר וְלֶאֱסֹף אֶת מַפְתֵּחַ הַזָּהָב שֶׁלּוֹ!',
+      1: 'קִרְאוּ אֶת כָּל 4 הַפִּירָמִידוֹת עַד הַסּוֹף. בְּסוֹף כָּל פִּירָמִידָה תִּתְגַּלֶּה אוֹת אַחַת מֵהַמִּלָּה הַסּוֹדִית: אִלּוּף!',
+      2: 'קִרְאוּ כָּל מִשְׁפָּט בְּקוֹל וּבִדְקוּ מָה הַמַּשְׁמָעוּת שֶׁל הַמִּלָּה לְפִי הַנִּקּוּד (לְמָשָׁל: סֵפֶר לִקְרִיאָה אוֹ סַפָּר שֶׁמְּסַפֵּר).',
+      3: 'בִּדְקוּ עַל כָּל עֶצֶם אִם זוֹ מִלָּה אֲמִתִּית שֶׁאֲנַחְנוּ מַכִּירִים בְּעִבְרִית (כְּמוֹ כֶּלֶב, רְצוּעָה, מְלוּנָה) אוֹ מִלָּה מֻמְצֵאת!',
+      4: 'חַפְּשׂוּ קֹדֶם אֶת הַמִּשְׁפָּט שֶׁמַּתְחִיל אֶת הַסִּפּוּר ("בַּבֹּקֶר הַגּוּר הַקָּטָן הִגִּיעַ לַטִּירָה.") וְאַחַר כָּךְ מָה קָרָה שָׁלָב אַחַר שָׁלָב!'
+    };
+
+    const PYRAMIDS_DATA = [
+      {
+        title: 'פִּירָמִידָה 1: הַגּוּר הֶחָכָם',
+        letter: 'א',
+        question: 'מָה הַגּוּר לוֹמֵד לַעֲשׂוֹת?',
+        options: ['לָשֶׁבֶת', 'לָעוּף'],
+        correctIdx: 0,
+        lines: [
+          'גּוּר',
+          'גּוּר קָטָן',
+          'גּוּר קָטָן וְחָכָם',
+          'גּוּר קָטָן וְחָכָם לוֹמֵד',
+          'גּוּר קָטָן וְחָכָם לוֹמֵד לָשֶׁבֶת.'
+        ]
+      },
+      {
+        title: 'פִּירָמִידָה 2: חֲטִיף טָעִים',
+        letter: 'ל',
+        question: 'מִי מְקַבֵּל אֶת הַפְּרָס הַטָּעִים?',
+        options: ['הַכֶּלֶב', 'הַשָּׁטִיחַ'],
+        correctIdx: 0,
+        lines: [
+          'פְּרָס',
+          'פְּרָס טָעִים',
+          'פְּרָס טָעִים לַכֶּלֶב',
+          'פְּרָס טָעִים לַכֶּלֶב שֶׁהִקְשִׁיב',
+          'פְּרָס טָעִים לַכֶּלֶב שֶׁהִקְשִׁיב יָפֶה!'
+        ]
+      },
+      {
+        title: 'פִּירָמִידָה 3: טִיּוּל בַּגִּנָּה',
+        letter: 'ו',
+        question: 'אֵיפֹה מְטַיְּלִים בַּבֹּקֶר?',
+        options: ['בַּגִּנָּה', 'בַּמְּכוֹנִית'],
+        correctIdx: 0,
+        lines: [
+          'טִיּוּל',
+          'טִיּוּל בֹּקֶר',
+          'טִיּוּל בֹּקֶר עִם רְצוּעָה',
+          'טִיּוּל בֹּקֶר עִם רְצוּעָה בַּגִּנָּה',
+          'טִיּוּל בֹּקֶר עִם רְצוּעָה בַּגִּנָּה הַמַּלְכוּתִית.'
+        ]
+      },
+      {
+        title: 'פִּירָמִידָה 4: חָבֵר נֶאֱמָן',
+        letter: 'ף',
+        question: 'מָה הַכֶּלֶב הַשָּׂמֵחַ אוֹהֵב לַעֲשׂוֹת?',
+        options: ['לְשַׂחֵק', 'לִישֹׁן'],
+        correctIdx: 0,
+        lines: [
+          'כֶּלֶב',
+          'כֶּלֶב שָׂמֵחַ',
+          'כֶּלֶב שָׂמֵחַ וְנֶאֱמָן',
+          'כֶּלֶב שָׂמֵחַ וְנֶאֱמָן אוֹהֵב',
+          'כֶּלֶב שָׂמֵחַ וְנֶאֱמָן אוֹהֵב לְשַׂחֵק!'
+        ]
+      }
+    ];
+
+    const ROOM2_HOMOGRAPHS = [
+      {
+        before: '1. הַמְּאַלֶּפֶת קוֹרֵאת בְּ...',
+        after: ' עַל אִלּוּף כְּלָבִים.',
+        options: ['סֵפֶר', 'סַפָּר'],
+        correctIdx: 0
+      },
+      {
+        before: '2. הַמְּאַלֵּף ...',
+        after: ' קֶשֶׁר חָזָק בָּרְצוּעָה שֶׁל הַגּוּר.',
+        options: ['קֶשֶׁר', 'קָשַׁר'],
+        correctIdx: 1
+      },
+      {
+        before: '3. הַגּוּר קִבֵּל ...',
+        after: ' טָעִים כִּי יָשַׁב בְּשֶׁקֶט.',
+        options: ['פָּרַס', 'פְּרָס'],
+        correctIdx: 1
+      },
+      {
+        before: '4. הַגּוּר שָׁמַע אֶת הַקְּרִיאָה וְ...',
+        after: ' אֶל הַמְּלוּנָה.',
+        options: ['שֵׁב', 'שָׁב'],
+        correctIdx: 1
+      },
+      {
+        before: '5. הַגּוּר ...',
+        after: ' אֶת הַכַּדּוּר הַגָּדוֹל אֶל הַשָּׁטִיחַ.',
+        options: ['גְּרָר', 'גָּרַר'],
+        correctIdx: 1
+      },
+      {
+        before: '6. הַכֶּלֶב ...',
+        after: ' בְּשִׂמְחָה סְבִיב הַמְּאַלֶּפֶת.',
+        options: ['סְבָב', 'סָבַב'],
+        correctIdx: 1
+      },
+      {
+        before: '7. אָסוּר לָתֵת לַכֶּלֶב אֹכֶל עִם הַרְבֵּה ...',
+        after: '.',
+        options: ['מַלָּח', 'מֶלַח'],
+        correctIdx: 1
+      },
+      {
+        before: '8. מוֹסִיפִים מְעַט ...',
+        after: ' דָּגִים לַמָּזוֹן שֶׁל הַגּוּר כְּדֵי שֶׁהַפַּרְוָה תִּהְיֶה מַבְרִיקָה.',
+        options: ['שָׁמֵן', 'שֶׁמֶן'],
+        correctIdx: 1
+      },
+      {
+        before: '9. הַיֶּלֶד שָׁר שִׁיר נָעִים לַגּוּר כְּמוֹ ...',
+        after: ' אֲמִתִּי.',
+        options: ['זֶמֶר', 'זַמָּר'],
+        correctIdx: 1
+      }
+    ];
+
+    const ROOM3_BONES = [
+      { word: 'רְצוּעָה', isReal: true },
+      { word: 'בַּלְפּוּז', isReal: false },
+      { word: 'מְלוּנָה', isReal: true },
+      { word: 'שַׁרְמִיק', isReal: false },
+      { word: 'חֲטִיף', isReal: true },
+      { word: 'גַּרְלוֹן', isReal: false },
+      { word: 'נְבִיחָה', isReal: true },
+      { word: 'פַּלְטוֹק', isReal: false }
+    ];
+
+    const ROOM4_STORY_SENTENCES = [
+      'בַּבֹּקֶר הַגּוּר הַקָּטָן הִגִּיעַ לַטִּירָה.',
+      'הַגּוּר הָיָה מְאֹד נִרְגָּשׁ וְקָפַץ.',
+      'הַמְּאַלֶּפֶת אִלְּפָה אוֹתוֹ לָשֶׁבֶת.',
+      'הַגּוּר יָשַׁב יָפֶה וְקִבֵּל פְּרָס.',
+      'בַּסּוֹף הַגּוּר שָׂמַח וְכִשְׁכֵּשׁ בַּזָּנָב.'
+    ];
+
+    const ROOM4_SHUFFLED_ORDER = [2, 0, 4, 1, 3];
+
+    // מוזיקת הרקע המתמשכת הוסרה — נשמרים רק הצלילים והמנגינה בעת פתיחת דלתות
+    function stopBgMusic() {
+      musicOn = false;
+      if (bgMusicInterval) {
+        clearInterval(bgMusicInterval);
+        bgMusicInterval = null;
+      }
+    }
+
+    function toggleBgMusic() {
+      stopBgMusic();
+    }
+
+    function updateMusicButtonUI() {}
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      const btn = document.getElementById('sound-toggle-btn');
+      if (btn) btn.textContent = state.soundOn ? '🔊' : '🔇';
+      if (state.soundOn) playTone(660, 0.15);
+    }
+
+    // =========================================================================
+    // הודעות משוב, רמזים והחלפת מסכים
+    // =========================================================================
+    let toastTimeout = null;
+
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('feedback-banner');
+      const iconEl = document.getElementById('feedback-icon');
+      const textEl = document.getElementById('feedback-text');
+      if (!banner || !iconEl || !textEl) return;
+
+      banner.className = 'mb-5 rounded-2xl p-4 border-3 shadow-xl flex items-center justify-between gap-3 screen-enter';
+      if (type === 'success') {
+        banner.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950');
+        iconEl.textContent = '🎉';
+      } else if (type === 'error') {
+        banner.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950');
+        iconEl.textContent = '❌';
+      } else {
+        banner.classList.add('bg-amber-100', 'border-amber-500', 'text-amber-950');
+        iconEl.textContent = '🐾';
+      }
+
+      textEl.textContent = message;
+      banner.classList.remove('hidden');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        hideToast();
+      }, 6500);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('feedback-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function showCompanionHint() {
+      const puppy = PUPPIES[state.puppyKey] || PUPPIES.boni;
+      const hint = ROOM_HINTS[state.screen] || ROOM_HINTS.map;
+      playTone(587.33, 0.15);
+      showToast(`💡 ${puppy.name} לוֹחֵשׁ רֶמֶז: ${hint}`, 'info');
+    }
+
+    function openStartFromInstructions() {
+      playTone(523.25, 0.14);
+      switchScreen('start');
+    }
+
+    function switchScreen(targetScreen) {
+      state.screen = targetScreen;
+      const screens = ['instructions', 'start', 'map', 'room-1', 'room-2', 'room-3', 'room-4', 'victory'];
+      screens.forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const activeEl = document.getElementById(`screen-${targetScreen}`);
+      if (activeEl) activeEl.classList.remove('hidden');
+
+      const hud = document.getElementById('game-hud');
+      const mapBtn = document.getElementById('hud-map-btn');
+      if (targetScreen === 'start' || targetScreen === 'instructions') {
+        if (hud) hud.classList.add('hidden');
+      } else {
+        if (hud) hud.classList.remove('hidden');
+        if (mapBtn) {
+          if (targetScreen === 'map') mapBtn.classList.add('hidden');
+          else mapBtn.classList.remove('hidden');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHUD() {
+      const avatarEl = document.getElementById('hud-dog-avatar');
+      if (avatarEl) avatarEl.innerHTML = getPuppySVG(state.puppyKey, false);
+
+      const namesEl = document.getElementById('hud-players-name');
+      if (namesEl) {
+        namesEl.textContent = state.players.map(p => p.name).join(', ');
+      }
+
+      const keysRack = document.getElementById('hud-keys-rack');
+      if (keysRack) {
+        keysRack.innerHTML = state.keys.map((hasKey, i) => `
+          <span class="${hasKey ? 'key-earned opacity-100 scale-110' : 'opacity-30 grayscale'}" title="מַפְתֵּחַ חֶדֶר ${i + 1}">🗝️</span>
+        `).join('');
+      }
+
+      const treatsEl = document.getElementById('hud-treats-count');
+      if (treatsEl) treatsEl.textContent = state.treats;
+
+      const puppy = PUPPIES[state.puppyKey] || PUPPIES.boni;
+      document.querySelectorAll('.companion-name-span').forEach(el => {
+        el.textContent = puppy.name;
+      });
+    }
+
+    // =========================================================================
+    // מסך פתיחה: בחירת גור, שמות משתתפים ומין (בן / בת)
+    // =========================================================================
+    function renderPuppySelector() {
+      const grid = document.getElementById('puppy-selector-grid');
+      if (!grid) return;
+      grid.innerHTML = Object.entries(PUPPIES).map(([key, p]) => {
+        const selected = state.puppyKey === key;
+        return `
+          <button type="button" onclick="selectPuppy('${key}')"
+            class="p-4 rounded-3xl border-4 text-center transition ${selected ? 'bg-royal-100 border-royal-700 shadow-lg scale-[1.02]' : 'bg-white border-royal-200 hover:border-royal-400'}">
+            <div class="w-24 h-24 mx-auto mb-2">${getPuppySVG(key, selected)}</div>
+            <div class="text-2xl font-black text-royal-950 nikkud">${p.name}</div>
+            <div class="text-base text-royal-700 font-medium nikkud">${p.trait}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPuppy(key) {
+      state.puppyKey = key;
+      playTone(523.25, 0.14);
+      renderPuppySelector();
+    }
+
+    function addPlayerInput(defaultName = '', defaultGender = 'girl') {
+      const list = document.getElementById('players-inputs-list');
+      if (!list) return;
+      const idx = list.children.length;
+      const row = document.createElement('div');
+      row.className = 'player-row flex flex-wrap items-center gap-2 bg-white p-3 rounded-2xl border-2 border-amber-300 shadow-sm';
+      row.innerHTML = `
+        <input type="text" value="${defaultName}" placeholder="הַקְלִידוּ שֵׁם מְשַׂחֵק/ת..."
+          class="player-name-input flex-1 min-w-[160px] text-xl px-3.5 py-2 rounded-xl border-2 border-royal-200 focus:border-royal-600 focus:outline-none font-bold text-royal-950" />
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="setRowGender(this, 'girl')"
+            class="gender-btn px-3.5 py-2 rounded-xl font-extrabold text-base border-2 transition nikkud ${defaultGender === 'girl' ? 'bg-pink-100 border-pink-500 text-pink-950' : 'bg-gray-100 border-gray-300 text-gray-600'}"
+            data-gender="girl">👧 בַּת</button>
+          <button type="button" onclick="setRowGender(this, 'boy')"
+            class="gender-btn px-3.5 py-2 rounded-xl font-extrabold text-base border-2 transition nikkud ${defaultGender === 'boy' ? 'bg-sky-100 border-sky-500 text-sky-950' : 'bg-gray-100 border-gray-300 text-gray-600'}"
+            data-gender="boy">👦 בֵּן</button>
+        </div>
+        ${idx > 0 ? `<button type="button" onclick="this.closest('.player-row').remove()" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-base" title="הָסֵר">✕</button>` : ''}
+      `;
+      row.dataset.gender = defaultGender;
+      list.appendChild(row);
+    }
+
+    function setRowGender(btn, gender) {
+      const row = btn.closest('.player-row');
+      if (!row) return;
+      row.dataset.gender = gender;
+      row.querySelectorAll('.gender-btn').forEach(b => {
+        const isGirl = b.dataset.gender === 'girl';
+        const active = b.dataset.gender === gender;
+        b.className = `gender-btn px-3.5 py-2 rounded-xl font-extrabold text-base border-2 transition nikkud ${
+          active
+            ? (isGirl ? 'bg-pink-100 border-pink-500 text-pink-950' : 'bg-sky-100 border-sky-500 text-sky-950')
+            : 'bg-gray-100 border-gray-300 text-gray-600'
+        }`;
+      });
+    }
+
+    function startGame() {
+      const rows = document.querySelectorAll('#players-inputs-list .player-row');
+      const collected = [];
+      rows.forEach((row, i) => {
+        const nameVal = row.querySelector('.player-name-input').value.trim();
+        const genderVal = row.dataset.gender || 'girl';
+        if (nameVal) {
+          collected.push({ name: nameVal, gender: genderVal });
+        } else if (i === 0 && rows.length === 1) {
+          collected.push({ name: genderVal === 'boy' ? 'מְאַלֵּף מֻצְטַיָּן' : 'מְאַלֶּפֶת מֻצְטַיֶּנֶת', gender: genderVal });
+        }
+      });
+
+      if (collected.length === 0) {
+        showToast('בְּבַקָּשָׁה כִּתְבוּ לְפָחוֹת שֵׁם אֶחָד כְּדֵי לְהִכָּנֵס לַטִּירָה!', 'error');
+        return;
+      }
+
+      state.players = collected;
+      stopBgMusic();
+      playSuccessSound();
+      updateHUD();
+      openCastleMap();
+    }
+
+    // =========================================================================
+    // מפת הטירה (Castle Hub)
+    // =========================================================================
+    function openCastleMap() {
+      hideToast();
+      renderCastleDoors();
+      updateHUD();
+      switchScreen('map');
+    }
+
+    function renderCastleDoors() {
+      const grid = document.getElementById('castle-doors-grid');
+      if (!grid) return;
+
+      grid.innerHTML = DOORS_INFO.map((door, idx) => {
+        const isDone = state.keys[idx];
+        return `
+          <div class="castle-door-card bg-gradient-to-b ${door.color} text-white rounded-3xl border-4 ${isDone ? 'border-emerald-400' : 'border-gold-400'} p-5 flex flex-col justify-between text-center shadow-xl">
+            <div>
+              <div class="inline-block bg-black/30 px-3 py-1 rounded-full text-sm font-bold mb-2 nikkud">חֶדֶר ${door.id}</div>
+              <div class="text-5xl my-2">${door.icon}</div>
+              <h3 class="text-2xl font-black mb-1 nikkud">${door.title}</h3>
+              <p class="text-base text-white/90 mb-4 nikkud">${door.subtitle}</p>
+            </div>
+            <button type="button" onclick="enterRoom(${door.id})"
+              class="w-full py-3 px-4 rounded-2xl font-black text-lg transition nikkud ${
+                isDone
+                  ? 'bg-emerald-400 hover:bg-emerald-300 text-emerald-950 border-2 border-emerald-700'
+                  : 'game-btn-gold text-royal-950'
+              }">
+              ${isDone ? '✅ הֻשְׁלַם! הִכָּנֵס שׁוּב' : '🚪 הִכָּנֵס לַחֶדֶר'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const collectedCount = state.keys.filter(Boolean).length;
+      const statusEl = document.getElementById('final-gate-status');
+      const victoryBtn = document.getElementById('open-victory-btn');
+      if (statusEl && victoryBtn) {
+        if (collectedCount === 4) {
+          statusEl.textContent = '🎉 אֲסַפְתֶּם אֶת כָּל 4 מַפְתְּחוֹת הַזָּהָב! שַׁעַר הַמֶּלֶךְ מוּכָן לִפְתִיחָה!';
+          victoryBtn.disabled = false;
+        } else {
+          statusEl.textContent = `אֲסַפְתֶּם ${collectedCount} מִתּוֹךְ 4 מַפְתְּחוֹת זָהָב. הַשְׁלִימוּ אֶת כָּל הַחֲדָרִים כְּדֵי לִפְתֹּחַ אֶת שַׁעַר הַמֶּלֶךְ!`;
+          victoryBtn.disabled = true;
+        }
+      }
+    }
+
+    function enterRoom(roomNum) {
+      hideToast();
+      playTone(440, 0.14);
+      if (roomNum === 1) {
+        renderRoom1();
+        switchScreen('room-1');
+      } else if (roomNum === 2) {
+        renderRoom2();
+        switchScreen('room-2');
+      } else if (roomNum === 3) {
+        renderRoom3();
+        switchScreen('room-3');
+      } else if (roomNum === 4) {
+        renderRoom4();
+        switchScreen('room-4');
+      }
+    }
+
+    // =========================================================================
+    // רכיב דלת גדולה נפתחת בסוף כל חדר
+    // =========================================================================
+    function renderBigRoomDoor(roomIdx, unlockedCode, containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const door = DOORS_INFO[roomIdx];
+      const isOpened = state.doorOpened[roomIdx];
+
+      container.innerHTML = `
+        <div class="bg-gradient-to-b from-stone-800 to-stone-950 text-white rounded-3xl border-4 border-gold-400 p-6 text-center shadow-2xl">
+          <div class="text-xl sm:text-2xl font-black text-gold-300 mb-3 nikkud">
+            ${unlockedCode
+              ? `🔑 הַקּוֹד שֶׁל הַחֶדֶר הוּא: <span class="bg-gold-400 text-royal-950 px-3 py-0.5 rounded-xl">${door.code}</span>`
+              : '🔒 הַשְׁלִימוּ אֶת הַמְּשִׂימָה לְמַעְלָה כְּדֵי לְגַלּוֹת אֶת קוֹד הַדֶּלֶת'}
+          </div>
+
+          <div class="big-door-frame max-w-md mx-auto my-4 relative h-64 rounded-t-full border-8 border-amber-600 bg-gradient-to-b from-amber-200 to-yellow-400 overflow-hidden shadow-inner flex items-center justify-center">
+            <!-- פנים החדר שמאחורי הדלת כשהיא נפתחת -->
+            <div class="text-royal-950 p-4 text-center">
+              <div class="text-6xl mb-2">🗝️✨</div>
+              <div class="text-2xl font-black nikkud">מַפְתֵּחַ הַזָּהָב שֶׁלָּכֶם!</div>
+            </div>
+
+            <!-- כנף הדלת הגדולה -->
+            <div id="door-leaf-${roomIdx}" class="big-door-leaf ${isOpened ? 'is-open' : ''} absolute inset-0 bg-gradient-to-b from-amber-800 via-amber-900 to-stone-900 border-4 border-amber-500 flex flex-col items-center justify-center p-4">
+              <div class="text-5xl mb-2">${isOpened ? '🔓' : '🚪'}</div>
+              <div class="text-xl font-black text-gold-300 nikkud">דֶּלֶת ${door.title}</div>
+              <div class="w-5 h-5 rounded-full bg-gold-400 border-2 border-amber-950 absolute left-5 top-1/2 -translate-y-1/2 shadow"></div>
+            </div>
+          </div>
+
+          ${!isOpened ? `
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+              <input type="text" id="door-code-input-${roomIdx}" placeholder="הַקְלִידוּ אֶת הַקּוֹד..."
+                class="text-2xl font-black text-center text-royal-950 bg-white px-5 py-3 rounded-2xl border-3 border-gold-400 focus:outline-none w-56" />
+              <button type="button" onclick="tryOpenBigDoor(${roomIdx})"
+                class="game-btn-gold text-royal-950 font-black text-xl px-7 py-3 rounded-2xl nikkud">
+                🗝️ פְּתַח דֶּלֶת!
+              </button>
+            </div>
+          ` : `
+            <div class="mt-4">
+              <button type="button" onclick="openCastleMap()"
+                class="game-btn-gold text-royal-950 font-black text-2xl px-8 py-3.5 rounded-2xl inline-flex items-center gap-2 nikkud">
+                <span>🏰</span>
+                <span>חֲזָרָה לְמַפַּת הַטִּירָה עִם הַמַּפְתֵּחַ!</span>
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function normalizeHebrewWord(str) {
+      return (str || '')
+        .replace(/[\u0591-\u05C7]/g, '')
+        .replace(/\s+/g, '')
+        .trim();
+    }
+
+    function tryOpenBigDoor(roomIdx) {
+      const input = document.getElementById(`door-code-input-${roomIdx}`);
+      if (!input) return;
+      const typed = normalizeHebrewWord(input.value);
+      const expected = normalizeHebrewWord(DOORS_INFO[roomIdx].code);
+
+      const isValid =
+        typed === expected ||
+        (roomIdx === 0 && (typed === 'אלוף' || typed === 'אילוף'));
+
+      if (!isValid) {
+        playErrorSound();
+        showToast('❌ הַקּוֹד שֶׁהֻקְלַד אֵינוֹ נָכוֹן. בִּדְקוּ אֶת הַקּוֹד שֶׁמֵּעַל הַדֶּלֶת וְנַסּוּ שׁוּב!', 'error');
+        return;
+      }
+
+      state.doorOpened[roomIdx] = true;
+      if (!state.keys[roomIdx]) {
+        state.keys[roomIdx] = true;
+        state.treats += 3;
+      }
+      playCastleDoorSound();
+      updateHUD();
+      const leaf = document.getElementById(`door-leaf-${roomIdx}`);
+      if (leaf) leaf.classList.add('is-open');
+      showToast('🎉 הַדֶּלֶת הַגְּדוֹלָה נִפְתְּחָה! קִבַּלְתֶּם מַפְתֵּחַ זָהָב וְ־3 חֲטִיפֵי אִלּוּף!', 'success');
+      setTimeout(() => {
+        if (roomIdx === 0) renderBigRoomDoor(0, state.pyramidsDone.every(Boolean), 'room1-door-stage');
+        if (roomIdx === 1) renderBigRoomDoor(1, state.r2UnlockedCode, 'room2-door-stage');
+        if (roomIdx === 2) renderBigRoomDoor(2, state.r3UnlockedCode, 'room3-door-stage');
+        if (roomIdx === 3) renderBigRoomDoor(3, state.r4UnlockedCode, 'room4-door-stage');
+      }, 650);
+    }
+
+    // =========================================================================
+    // חדר 1: 4 פירמידות קריאה (קוד: אִלּוּף)
+    // =========================================================================
+    function renderRoom1() {
+      const tabsEl = document.getElementById('room1-pyramids-tabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = PYRAMIDS_DATA.map((pyr, idx) => {
+          const active = state.activePyramidIdx === idx;
+          const done = state.pyramidsDone[idx];
+          return `
+            <button type="button" onclick="selectPyramid(${idx})"
+              class="p-3 rounded-2xl border-3 font-black text-lg transition nikkud ${
+                active
+                  ? 'bg-royal-700 text-white border-royal-950 shadow-md'
+                  : done
+                    ? 'bg-emerald-100 text-emerald-950 border-emerald-500'
+                    : 'bg-white text-royal-900 border-royal-200 hover:border-royal-400'
+              }">
+              <div>פִּירָמִידָה ${idx + 1}</div>
+              <div class="text-2xl mt-1">${done ? `🔑 אוֹת: ${pyr.letter}` : '🔒'}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const idx = state.activePyramidIdx;
+      const pyr = PYRAMIDS_DATA[idx];
+      const step = state.pyramidSteps[idx];
+      const titleEl = document.getElementById('room1-pyramid-title');
+      if (titleEl) titleEl.textContent = pyr.title;
+
+      const linesEl = document.getElementById('room1-pyramid-lines');
+      if (linesEl) {
+        linesEl.innerHTML = pyr.lines.slice(0, step).map((line, lIdx) => `
+          <div class="px-5 py-3 rounded-2xl font-extrabold text-2xl sm:text-3xl border-2 transition nikkud ${
+            lIdx === step - 1
+              ? 'bg-gold-200 border-amber-500 text-royal-950 shadow-md scale-[1.02]'
+              : 'bg-white border-royal-200 text-royal-800'
+          }">
+            ${lIdx === step - 1 ? '🐶 ' : ''}${line}
+          </div>
+        `).join('');
+      }
+
+      const stepBtn = document.getElementById('room1-step-btn');
+      const qBox = document.getElementById('room1-pyramid-question');
+      const isAtEndOfPyramid = step >= pyr.lines.length;
+      const showQuestion = isAtEndOfPyramid && !state.pyramidsDone[idx] && state.pyramidQuestionOpen[idx];
+
+      if (qBox) {
+        if (showQuestion) {
+          const picked = state.pyramidAnsweredIdx[idx];
+          const isPickedRight = picked === pyr.correctIdx;
+          qBox.classList.remove('hidden');
+          qBox.innerHTML = `
+            <div class="text-xl sm:text-2xl font-black text-amber-950 mb-3 nikkud">
+              ❓ ${pyr.question}
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+              ${pyr.options.map((opt, oIdx) => {
+                const isSelected = picked === oIdx;
+                const mark = isSelected ? (oIdx === pyr.correctIdx ? ' ✅' : ' ❌') : '';
+                return `
+                  <button type="button" onclick="answerPyramidQuestion(${idx}, ${oIdx})"
+                    class="px-6 py-2.5 rounded-2xl font-black text-xl border-3 transition nikkud ${
+                      isSelected
+                        ? (oIdx === pyr.correctIdx
+                            ? 'bg-emerald-500 text-white border-emerald-700 shadow-md'
+                            : 'bg-rose-500 text-white border-rose-700 shadow-md')
+                        : 'bg-white hover:bg-amber-100 text-royal-950 border-amber-400'
+                    }">
+                    ${opt}${mark}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${picked !== null ? `
+              <div class="mt-3 text-lg font-extrabold nikkud ${isPickedRight ? 'text-emerald-800' : 'text-rose-800'}">
+                ${isPickedRight ? '✅ תשובה נכונה!' : '❌ תשובה לא נכונה, נסו שוב!'}
+              </div>
+            ` : ''}
+          `;
+        } else {
+          qBox.classList.add('hidden');
+          qBox.innerHTML = '';
+        }
+      }
+
+      if (stepBtn) {
+        if (state.pyramidsDone[idx]) {
+          stepBtn.classList.remove('hidden');
+          stepBtn.innerHTML = `<span>✅</span><span>הֻשְׁלְמָה! הָאוֹת שֶׁל הַפִּירָמִידָה הִיא: ${pyr.letter}</span>`;
+        } else if (showQuestion) {
+          stepBtn.classList.add('hidden');
+        } else if (step < pyr.lines.length) {
+          stepBtn.classList.remove('hidden');
+          stepBtn.innerHTML = `<span>🐾</span><span>קָרָאתִי בְּקוֹל! הַמְשֵׁךְ לַשּׁוּרָה הַבָּאָה (${step}/${pyr.lines.length})</span>`;
+        } else {
+          stepBtn.classList.remove('hidden');
+          stepBtn.innerHTML = `<span>❓</span><span>סִיַּמְתִּי לִקְרֹא! עֲנֵה עַל הַשְּׁאֵלָה וְגַלֵּה אֶת הָאוֹת</span>`;
+        }
+      }
+
+      const allDone = state.pyramidsDone.every(Boolean);
+      const lockPanel = document.getElementById('room1-lock-panel');
+      if (lockPanel) {
+        if (allDone) {
+          lockPanel.classList.remove('hidden');
+          renderRoom1CodeBoard();
+        } else {
+          lockPanel.classList.add('hidden');
+        }
+      }
+
+      renderBigRoomDoor(0, allDone, 'room1-door-stage');
+    }
+
+    function selectPyramid(idx) {
+      state.activePyramidIdx = idx;
+      playTone(480, 0.12);
+      renderRoom1();
+    }
+
+    function advancePyramid() {
+      const idx = state.activePyramidIdx;
+      const pyr = PYRAMIDS_DATA[idx];
+      if (state.pyramidsDone[idx]) {
+        const nextIdx = state.pyramidsDone.findIndex(d => !d);
+        if (nextIdx !== -1) {
+          state.activePyramidIdx = nextIdx;
+          renderRoom1();
+        }
+        return;
+      }
+
+      if (state.pyramidSteps[idx] < pyr.lines.length) {
+        state.pyramidSteps[idx]++;
+        playTone(440 + state.pyramidSteps[idx] * 55, 0.15);
+      } else {
+        state.pyramidQuestionOpen[idx] = true;
+        playTone(554.37, 0.14);
+      }
+      renderRoom1();
+    }
+
+    function answerPyramidQuestion(pyrIdx, optIdx) {
+      const pyr = PYRAMIDS_DATA[pyrIdx];
+      state.pyramidAnsweredIdx[pyrIdx] = optIdx;
+
+      if (optIdx === pyr.correctIdx) {
+        state.pyramidsDone[pyrIdx] = true;
+        state.pyramidQuestionOpen[pyrIdx] = false;
+        state.treats += 1;
+        playSuccessSound();
+        updateHUD();
+        showToast(`✅ תשובה נכונה! גִּלִּיתֶם אֶת הָאוֹת "${pyr.letter}" וְקִבַּלְתֶּם חֲטִיף אִלּוּף!`, 'success');
+        const nextIdx = state.pyramidsDone.findIndex(d => !d);
+        if (nextIdx !== -1) {
+          state.activePyramidIdx = nextIdx;
+        }
+      } else {
+        playErrorSound();
+        showToast('❌ תשובה לא נכונה. בִּדְקוּ שׁוּב בַּפִּירָמִידָה וּבַחֲרוּ אֶת הַמִּלָּה הַנְּכוֹנָה!', 'error');
+      }
+      renderRoom1();
+    }
+
+    function renderRoom1CodeBoard() {
+      const slotsEl = document.getElementById('room1-code-slots');
+      const btnsEl = document.getElementById('room1-letter-buttons');
+      if (!slotsEl || !btnsEl) return;
+
+      slotsEl.innerHTML = [0, 1, 2, 3].map(i => `
+        <div class="w-16 h-16 rounded-2xl bg-white border-4 border-amber-500 flex items-center justify-center text-3xl font-black text-royal-950 shadow">
+          ${state.r1EnteredCode[i] || '_'}
+        </div>
+      `).join('');
+
+      const scrambled = [
+        { letter: 'ו', origIdx: 2 },
+        { letter: 'א', origIdx: 0 },
+        { letter: 'ף', origIdx: 3 },
+        { letter: 'ל', origIdx: 1 }
+      ];
+
+      btnsEl.innerHTML = scrambled.map(item => `
+        <button type="button" onclick="pickRoom1Letter('${item.letter}')"
+          class="w-16 h-16 rounded-2xl bg-royal-700 hover:bg-royal-600 text-white font-black text-3xl border-3 border-royal-950 shadow-md transition">
+          ${item.letter}
+        </button>
+      `).join('');
+    }
+
+    function pickRoom1Letter(letter) {
+      if (state.r1EnteredCode.length >= 4) return;
+      state.r1EnteredCode.push(letter);
+      playTone(540, 0.12);
+      renderRoom1CodeBoard();
+    }
+
+    function resetRoom1Code() {
+      state.r1EnteredCode = [];
+      renderRoom1CodeBoard();
+    }
+
+    function solveRoom1() {
+      const word = state.r1EnteredCode.join('');
+      if (word !== 'אלוף') {
+        playErrorSound();
+        showToast('❌ סֵדֶר הָאוֹתִיּוֹת עֲדַיִן לֹא נָכוֹן. סַדְּרוּ מִפִּירָמִידָה 1 עַד פִּירָמִידָה 4!', 'error');
+        return;
+      }
+      const doorInput = document.getElementById('door-code-input-0');
+      if (doorInput) doorInput.value = 'אלוף';
+      tryOpenBigDoor(0);
+    }
+
+    // =========================================================================
+    // חדר 2: מבוך המילים המתחפשות (הומוגרפים -> קוד: פְּרָס)
+    // =========================================================================
+    function ensureRoom2Order() {
+      if (!state.r2Order || state.r2Order.length !== ROOM2_HOMOGRAPHS.length) {
+        state.r2Order = ROOM2_HOMOGRAPHS.map(() => (Math.random() < 0.5 ? [0, 1] : [1, 0]));
+        // מוודאים שיש פיזור מאוזן בין ימין לשמאל
+        const firstPositions = state.r2Order.map(pair => pair[0]);
+        if (firstPositions.every(v => v === 0) || firstPositions.every(v => v === 1)) {
+          state.r2Order[0] = [1, 0];
+          state.r2Order[1] = [0, 1];
+        }
+      }
+    }
+
+    function renderRoom2() {
+      const listEl = document.getElementById('room2-homographs-list');
+      if (!listEl) return;
+
+      ensureRoom2Order();
+
+      listEl.innerHTML = ROOM2_HOMOGRAPHS.map((item, idx) => {
+        const chosenOrigIdx = state.r2Choices[idx];
+        const isCorrect = chosenOrigIdx === item.correctIdx;
+        const displayOrder = state.r2Order[idx];
+
+        return `
+          <div class="bg-royal-50 rounded-2xl border-2 border-royal-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xl sm:text-2xl font-bold text-royal-950 nikkud">
+              <span>${item.before}</span>
+              <span class="inline-block px-3 py-0.5 mx-1 rounded-xl bg-white border-2 border-amber-400 text-royal-900">
+                ${chosenOrigIdx !== undefined ? item.options[chosenOrigIdx] : '______'}
+              </span>
+              <span>${item.after}</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              ${displayOrder.map((origOptIdx, btnPos) => {
+                const optText = item.options[origOptIdx];
+                const selected = chosenOrigIdx === origOptIdx;
+                return `
+                  <button type="button" onclick="selectRoom2Option(${idx}, ${origOptIdx}, ${btnPos})"
+                    class="bone-tile px-5 py-2 font-black text-xl border-2 transition nikkud ${
+                      selected
+                        ? 'bg-amber-400 border-amber-700 text-royal-950 scale-105'
+                        : 'bg-white hover:bg-amber-100 border-amber-400 text-royal-900'
+                    }">
+                    ${optText}
+                  </button>
+                `;
+              }).join('')}
+
+              ${state.r2Checked ? `<span class="text-2xl mr-2">${isCorrect ? '✅' : '❌'}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderBigRoomDoor(1, state.r2UnlockedCode, 'room2-door-stage');
+    }
+
+    function selectRoom2Option(qIdx, origOptIdx, btnPos = 0) {
+      state.r2Choices[qIdx] = origOptIdx;
+      state.r2Checked = false;
+      playTone(500 + btnPos * 80, 0.12);
+      renderRoom2();
+    }
+
+    function resetRoom2() {
+      state.r2Order = [];
+      state.r2Choices = [];
+      state.r2Checked = false;
+      renderRoom2();
+    }
+
+    function checkRoom2Words() {
+      if (state.r2Choices.filter(v => v !== undefined).length < ROOM2_HOMOGRAPHS.length) {
+        playErrorSound();
+        showToast('❌ בְּבַקָּשָׁה בַּחֲרוּ מִלָּה מְנֻקֶּדֶת לְכָל 9 הַמִּשְׁפָּטִים לִפְנֵי הַבְּדִיקָה!', 'error');
+        return;
+      }
+
+      state.r2Checked = true;
+      const allRight = ROOM2_HOMOGRAPHS.every((item, idx) => state.r2Choices[idx] === item.correctIdx);
+      renderRoom2();
+
+      if (allRight) {
+        state.r2UnlockedCode = true;
+        playSuccessSound();
+        renderBigRoomDoor(1, true, 'room2-door-stage');
+        showToast('🎉 מְצֻיָּן! כָּל הַמִּלִּים הַמִּתְחַפְּשׂוֹת נְכוֹנוֹת! קוֹד הַדֶּלֶת הוּא: פְּרָס', 'success');
+      } else {
+        playErrorSound();
+        showToast('❌ יֵשׁ מִשְׁפָּטִים עִם סימון ❌. תַּקְּנוּ אוֹתָם וּבִדְקוּ שׁוּב!', 'error');
+      }
+    }
+
+    // =========================================================================
+    // חדר 3: קערת העצמות ומילות התפל (קוד: אַהֲבָה)
+    // =========================================================================
+    function renderRoom3() {
+      const bowlEl = document.getElementById('room3-bowl-contents');
+      const gridEl = document.getElementById('room3-bones-grid');
+      if (!bowlEl || !gridEl) return;
+
+      const inBowl = ROOM3_BONES.filter((_, idx) => state.r3Decisions[idx] === 'bowl');
+      if (inBowl.length === 0) {
+        bowlEl.innerHTML = `<span class="text-amber-800/75 text-lg font-bold nikkud">הַקַּעֲרָה עֲדַיִן רֵיקָה — הַכְנִיסוּ אֵלֶיהָ רַק עֲצָמוֹת עִם מִלִּים אֲמִתִּיּוֹת!</span>`;
+      } else {
+        bowlEl.innerHTML = inBowl.map(b => `
+          <span class="px-4 py-2 rounded-full bg-white border-3 border-amber-600 font-black text-xl text-royal-950 shadow nikkud">
+            🦴 ${b.word}
+          </span>
+        `).join('');
+      }
+
+      gridEl.innerHTML = ROOM3_BONES.map((bone, idx) => {
+        const decision = state.r3Decisions[idx];
+        const expectedDecision = bone.isReal ? 'bowl' : 'trash';
+        const isCorrect = decision === expectedDecision;
+
+        return `
+          <div class="bg-amber-50 rounded-3xl border-3 ${
+            decision === 'bowl'
+              ? 'border-emerald-500 bg-emerald-50'
+              : decision === 'trash'
+                ? 'border-slate-400 bg-slate-100'
+                : 'border-amber-300'
+          } p-4 text-center flex flex-col justify-between shadow">
+            <div>
+              <div class="text-3xl mb-1">🦴</div>
+              <div class="text-2xl font-black text-royal-950 mb-3 bg-white py-2 px-3 rounded-2xl border-2 border-amber-300 nikkud">
+                ${bone.word}
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <button type="button" onclick="setRoom3BoneDecision(${idx}, 'bowl')"
+                class="w-full py-2 px-3 rounded-xl font-bold text-base border-2 transition nikkud ${
+                  decision === 'bowl'
+                    ? 'bg-emerald-500 text-white border-emerald-700'
+                    : 'bg-white hover:bg-emerald-100 text-emerald-950 border-emerald-400'
+                }">
+                🥣 מִלָּה אֲמִתִּית (לַקַּעֲרָה)
+              </button>
+
+              <button type="button" onclick="setRoom3BoneDecision(${idx}, 'trash')"
+                class="w-full py-2 px-3 rounded-xl font-bold text-base border-2 transition nikkud ${
+                  decision === 'trash'
+                    ? 'bg-slate-600 text-white border-slate-800'
+                    : 'bg-white hover:bg-slate-200 text-slate-800 border-slate-300'
+                }">
+                🚫 מִלַּת תֶּפֶל (הַשְׁאֵר בַּצַּד)
+              </button>
+
+              ${state.r3Checked ? `<div class="text-2xl pt-1">${isCorrect ? '✅' : '❌'}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderBigRoomDoor(2, state.r3UnlockedCode, 'room3-door-stage');
+    }
+
+    function setRoom3BoneDecision(idx, decision) {
+      state.r3Decisions[idx] = decision;
+      state.r3Checked = false;
+      playTone(decision === 'bowl' ? 580 : 390, 0.12);
+      renderRoom3();
+    }
+
+    function checkRoom3Bones() {
+      if (state.r3Decisions.filter(Boolean).length < ROOM3_BONES.length) {
+        playErrorSound();
+        showToast('❌ בְּבַקָּשָׁה מַיְּנוּ אֶת כָּל 8 הָעֲצָמוֹת לִפְנֵי הַבְּדִיקָה!', 'error');
+        return;
+      }
+
+      state.r3Checked = true;
+      const allRight = ROOM3_BONES.every((bone, idx) => {
+        const expected = bone.isReal ? 'bowl' : 'trash';
+        return state.r3Decisions[idx] === expected;
+      });
+      renderRoom3();
+
+      if (allRight) {
+        state.r3UnlockedCode = true;
+        playSuccessSound();
+        renderBigRoomDoor(2, true, 'room3-door-stage');
+        showToast('🎉 כָּל הַכָּבוֹד! מִיַּנְתֶּם נָכוֹן אֶת כָּל הָעֲצָמוֹת! קוֹד הַדֶּלֶת הוּא: אַהֲבָה', 'success');
+      } else {
+        playErrorSound();
+        showToast('❌ יֵשׁ עֲצָמוֹת עִם סימון ❌. בִּדְקוּ שׁוּב אֵיזוֹ מִלָּה אֲמִתִּית וְאֵיזוֹ מִלַּת תֶּפֶל!', 'error');
+      }
+    }
+
+    // =========================================================================
+    // חדר 4: סידור סיפור + עצת זהב (קוד: שִׂמְחָה)
+    // =========================================================================
+    function renderRoom4() {
+      const slotsEl = document.getElementById('room4-story-slots');
+      const poolEl = document.getElementById('room4-sentences-pool');
+      if (!slotsEl || !poolEl) return;
+
+      slotsEl.innerHTML = [0, 1, 2, 3, 4].map(slotIdx => {
+        const sentIdx = state.r4PickedSentences[slotIdx];
+        const hasSentence = sentIdx !== undefined;
+        const isCorrectPos = hasSentence && sentIdx === slotIdx;
+
+        return `
+          <div class="flex items-center gap-3 p-3 rounded-2xl border-2 ${
+            hasSentence ? 'bg-royal-50 border-royal-400' : 'bg-gray-50 border-dashed border-gray-300'
+          }">
+            <span class="w-9 h-9 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">
+              ${slotIdx + 1}
+            </span>
+            ${hasSentence ? `
+              <button type="button" onclick="removeRoom4Sentence(${slotIdx})"
+                class="flex-1 text-right text-xl font-bold text-royal-950 hover:text-rose-700 transition nikkud"
+                title="לְחַץ כְּדֵי לְהַחְזִיר לַמַּחְסָן">
+                ${ROOM4_STORY_SENTENCES[sentIdx]}
+              </button>
+              ${state.r4Checked ? `<span class="text-2xl">${isCorrectPos ? '✅' : '❌'}</span>` : ''}
+            ` : `
+              <span class="text-gray-400 font-medium text-lg nikkud">לַחֲצוּ עַל מִשְׁפָּט מֵהַמַּחְסָן לְמַטָּה...</span>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      poolEl.innerHTML = ROOM4_SHUFFLED_ORDER.map(sentIdx => {
+        const alreadyUsed = state.r4PickedSentences.includes(sentIdx);
+        return `
+          <button type="button" ${alreadyUsed ? 'disabled' : ''} onclick="pickRoom4Sentence(${sentIdx})"
+            class="w-full text-right p-3.5 rounded-2xl border-2 font-bold text-xl transition nikkud ${
+              alreadyUsed
+                ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
+                : 'bg-white hover:bg-amber-50 border-amber-400 text-royal-950 shadow-sm'
+            }">
+            🧩 ${ROOM4_STORY_SENTENCES[sentIdx]}
+          </button>
+        `;
+      }).join('');
+
+      renderBigRoomDoor(3, state.r4UnlockedCode, 'room4-door-stage');
+    }
+
+    function pickRoom4Sentence(sentIdx) {
+      if (state.r4PickedSentences.includes(sentIdx) || state.r4PickedSentences.length >= 5) return;
+      state.r4PickedSentences.push(sentIdx);
+      state.r4Checked = false;
+      playTone(520 + state.r4PickedSentences.length * 40, 0.12);
+      renderRoom4();
+    }
+
+    function removeRoom4Sentence(slotIdx) {
+      state.r4PickedSentences.splice(slotIdx, 1);
+      state.r4Checked = false;
+      playTone(380, 0.1);
+      renderRoom4();
+    }
+
+    function resetRoom4Story() {
+      state.r4PickedSentences = [];
+      state.r4Checked = false;
+      renderRoom4();
+    }
+
+    function appendStarterPhrase(phrase) {
+      const textarea = document.getElementById('room4-golden-tip');
+      if (!textarea) return;
+      textarea.value = (textarea.value + ' ' + phrase).trimStart();
+      textarea.focus();
+      playTone(600, 0.1);
+    }
+
+    function checkRoom4StoryAndTip() {
+      if (state.r4PickedSentences.length < 5) {
+        playErrorSound();
+        showToast('❌ בְּבַקָּשָׁה סַדְּרוּ אֶת כָּל 5 הַמִּשְׁפָּטִים בַּסִּפּוּר לִפְנֵי הַבְּדִיקָה!', 'error');
+        return;
+      }
+
+      const tipInput = document.getElementById('room4-golden-tip');
+      const tipText = tipInput ? tipInput.value.trim() : '';
+      if (tipText.length < 4) {
+        playErrorSound();
+        showToast('❌ כִּתְבוּ גַּם אֶת עֵצַת הַזָּהָב שֶׁלָּכֶם לְאִלּוּף כְּלָבִים כְּדֵי שֶׁתּוֹפִיעַ עַל הַתְּעוּדָה!', 'error');
+        return;
+      }
+
+      state.r4Checked = true;
+      const storyRight = state.r4PickedSentences.every((sentIdx, pos) => sentIdx === pos);
+      renderRoom4();
+
+      if (!storyRight) {
+        playErrorSound();
+        showToast('❌ סֵדֶר הַמִּשְׁפָּטִים עִם סימון ❌ אֵינוֹ נָכוֹן. לַחֲצוּ עַל מִשְׁפָּט כְּדֵי לְהָזִיז אוֹתוֹ וְנַסּוּ שׁוּב!', 'error');
+        return;
+      }
+
+      state.goldenTip = tipText;
+      state.r4UnlockedCode = true;
+      playSuccessSound();
+      renderBigRoomDoor(3, true, 'room4-door-stage');
+      showToast('🎉 נִפְלָא! הַסִּפּוּר מְסֻדָּר וְעֵצַת הַזָּהָב שְׁמוּרָה! קוֹד הַדֶּלֶת הוּא: שִׂמְחָה', 'success');
+    }
+
+    // =========================================================================
+    // מסך ניצחון ותעודות הסמכה אישיות נפרדות (בן / בת)
+    // =========================================================================
+    function openVictoryScreen() {
+      hideToast();
+      renderCertificates();
+      switchScreen('victory');
+      playSuccessSound();
+      playVictoryApplauseSound();
+      launchConfetti();
+    }
+
+    function renderCertificates() {
+      const container = document.getElementById('certificates-list-container');
+      if (!container) return;
+
+      const puppy = PUPPIES[state.puppyKey] || PUPPIES.boni;
+      const today = new Date().toLocaleDateString('he-IL');
+      const tipToShow = state.goldenTip || 'סַבְלָנוּת, אַהֲבָה וְחִזּוּק חִיּוּבִי לְכָל גּוּר!';
+
+      container.innerHTML = state.players.map((player, idx) => {
+        const isBoy = player.gender === 'boy';
+        const certTitle = isBoy
+          ? 'תְּעוּדַת מְאַלֵּף כְּלָבִים מֻצְטַיָּן'
+          : 'תְּעוּדַת מְאַלֶּפֶת כְּלָבִים מֻצְטַיֶּנֶת';
+        const bodyText = isBoy
+          ? `תְּעוּדָה זוֹ מֻעֲנֶקֶת בְּגַאֲוָה לְ־<strong>${player.name}</strong> עַל שֶׁהִשְׁלִים בְּהַצְלָחָה אֶת כָּל אַרְבַּעַת חַדְרֵי הַטִּירָה הַמַּלְכוּתִית, פָּתַר אֶת כָּל מְשִׂימוֹת הַשָּׂפָה וְהַקְּרִיאָה, וְהִפְגִּין יֶדַע וְאַהֲבָה רַבָּה לְאִלּוּף כְּלָבִים יַחַד עִם הַגּוּר <strong>${puppy.name}</strong>.`
+          : `תְּעוּדָה זוֹ מֻעֲנֶקֶת בְּגַאֲוָה לְ־<strong>${player.name}</strong> עַל שֶׁהִשְׁלִימָה בְּהַצְלָחָה אֶת כָּל אַרְבַּעַת חַדְרֵי הַטִּירָה הַמַּלְכוּתִית, פָּתְרָה אֶת כָּל מְשִׂימוֹת הַשָּׂפָה וְהַקְּרִיאָה, וְהִפְגִּינָה יֶדַע וְאַהֲבָה רַבָּה לְאִלּוּף כְּלָבִים יַחַד עִם הַגּוּר <strong>${puppy.name}</strong>.`;
+
+        return `
+          <div id="cert-card-${idx}" class="bg-gradient-to-b from-amber-50 via-yellow-50 to-amber-100 rounded-3xl border-8 border-double border-amber-500 shadow-2xl p-6 sm:p-10 text-center relative">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-4xl">🏰</span>
+              <span class="bg-royal-800 text-gold-300 px-5 py-1.5 rounded-full font-extrabold text-lg nikkud">הַטִּירָה הַמַּלְכוּתִית לְאִלּוּף כְּלָבִים</span>
+              <span class="text-4xl">👑</span>
+            </div>
+
+            <h3 class="font-serif text-4xl sm:text-5xl font-black text-royal-950 my-3 nikkud">
+              ${certTitle}
+            </h3>
+
+            <div class="w-28 h-28 mx-auto my-4">${getPuppySVG(state.puppyKey, false)}</div>
+
+            <p class="text-xl sm:text-2xl text-royal-900 max-w-3xl mx-auto leading-relaxed mb-6 nikkud">
+              ${bodyText}
+            </p>
+
+            <div class="max-w-2xl mx-auto bg-white/90 rounded-2xl border-3 border-amber-400 p-4 mb-6">
+              <div class="text-lg font-extrabold text-amber-900 mb-1 nikkud">💡 עֵצַת הַזָּהָב שֶׁל ${player.name}:</div>
+              <div class="text-xl sm:text-2xl font-black text-royal-950 nikkud">"${tipToShow}"</div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t-2 border-amber-300 text-lg font-bold text-royal-900 nikkud">
+              <span>📅 תַּאֲרִיךְ: ${today}</span>
+              <span>🦴 חֲטִיפֵי אִלּוּף: ${state.treats}</span>
+              <span>🐾 חֲתִימַת הַטִּירָה: מֻסְמָךְ/ת רִשְׁמִית</span>
+            </div>
+
+            <div class="mt-6 no-print">
+              <button type="button" onclick="printSingleCertificate(${idx})"
+                class="game-btn-gold text-royal-950 font-black text-xl px-8 py-3 rounded-2xl inline-flex items-center gap-2 nikkud">
+                <span>🖨️</span>
+                <span>הַדְפֵּס אֶת הַתְּעוּדָה שֶׁל ${player.name}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function printSingleCertificate(idx) {
+      const card = document.getElementById(`cert-card-${idx}`);
+      if (!card) return;
+      card.classList.add('printing-this-cert');
+      window.print();
+      setTimeout(() => {
+        card.classList.remove('printing-this-cert');
+      }, 500);
+    }
+
+    function launchConfetti() {
+      const colors = ['#facc15', '#8b5cf6', '#10b981', '#f43f5e', '#38bdf8'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4600);
+      }
+    }
+
+    function restartWholeGame() {
+      state.keys = [false, false, false, false];
+      state.doorOpened = [false, false, false, false];
+      state.treats = 0;
+      state.activePyramidIdx = 0;
+      state.pyramidSteps = [1, 1, 1, 1];
+      state.pyramidQuestionOpen = [false, false, false, false];
+      state.pyramidAnsweredIdx = [null, null, null, null];
+      state.pyramidsDone = [false, false, false, false];
+      state.r1EnteredCode = [];
+      state.r2Choices = [];
+      state.r2Checked = false;
+      state.r2UnlockedCode = false;
+      state.r3Decisions = [];
+      state.r3Checked = false;
+      state.r3UnlockedCode = false;
+      state.r4PickedSentences = [];
+      state.r4Checked = false;
+      state.r4UnlockedCode = false;
+      state.goldenTip = '';
+      const tipInput = document.getElementById('room4-golden-tip');
+      if (tipInput) tipInput.value = '';
+      switchScreen('start');
+    }
+
+    // אתחול ראשוני בטעינת הדף
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPuppySelector();
+      addPlayerInput('', 'girl');
+    });
+  </script>
+</body>
+</html>
