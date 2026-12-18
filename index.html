@@ -351,7 +351,7 @@
           <div>
             <h2 class="text-2xl font-black text-amber-950 mb-1 nikkud">גִּיל וּמִסְפַּר שַׂחְקָנִים</h2>
             <p class="text-lg sm:text-xl text-amber-900 font-bold nikkud">
-              גִּיל: כִּתָּה ג׳ (בְּנֵי 8–9) &bull; 1–4 שַׂחְקָנִים
+              גִּיל: כִּתּוֹת ב׳–ד׳ (בְּנֵי 7–10) &bull; 1–4 שַׂחְקָנִים
             </p>
           </div>
         </div>
@@ -375,7 +375,7 @@
             <span>מַטָּרָה לִמּוּדִית</span>
           </h2>
           <p class="text-lg text-emerald-900 nikkud">
-            לְחַזֵּק אֶת שֶׁטֶף הַקְּרִיאָה בְּפִירָמִידוֹת מְנֻקָּדוֹת, לְהַבְחִין בֵּין מִלִּים הוֹמוֹגְרָפִיּוֹת (מִלִּים שֶׁמַּשְׁמָעוּתָן מִשְׁתַּנָּה לְפִי הַנִּקּוּד), לְמַיֵּן מִלִּים אֲמִתִּיּוֹת מוּל מִלּוֹת תֶּפֶל, וּלְסַדֵּר מִשְׁפָּטִים לְסִפּוּר רָצִיף עִם הַבָּעָה בִּכְתָב.
+            לְחַזֵּק אֶת הַשֶּׁטֶף וְהַדִּיּוּק בַּקְּרִיאָה. שִׁמּוּשׁ בְּפִירָמִידוֹת מִלִּים, הַבְחָנָה בֵּין מִלִּים הוֹמוֹגְרָפִיּוֹת (מִלִּים שֶׁמַּשְׁמָעוּתָן מִשְׁתַּנָּה לְפִי הַנִּקּוּד), מִיּוּן מִלִּים אֲמִתִּיּוֹת מוּל מִלּוֹת תֶּפֶל וְסִדּוּר מִשְׁפָּטִים לְסִפּוּר רָצִיף.
           </p>
         </div>
 
@@ -1327,6 +1327,36 @@
         banner.classList.add('bg-amber-100', 'border-amber-500', 'text-amber-950');
         iconEl.textContent = '🐾';
       }
+
+      textEl.textContent = message;
+      banner.classList.remove('hidden');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 6500);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('feedback-banner');
+      if (banner) banner.classList.add('hidden');
+      if (toastTimeout) {
+        clearTimeout(toastTimeout);
+        toastTimeout = null;
+      }
+    }
+
+    function showCompanionHint() {
+      const puppy = PUPPIES[state.puppyKey] || PUPPIES.boni;
+      let hintText = ROOM_HINTS.map;
+      if (state.screen === 'room-1') hintText = ROOM_HINTS[1];
+      else if (state.screen === 'room-2') hintText = ROOM_HINTS[2];
+      else if (state.screen === 'room-3') hintText = ROOM_HINTS[3];
+      else if (state.screen === 'room-4') hintText = ROOM_HINTS[4];
+      playTone(620, 0.14);
+      showToast(`רֶמֶז מֵ${puppy.name}: ${hintText}`, 'info');
+    }
+
     function openInstructionsPage() {
       playTone(523.25, 0.14);
       if (state.screen !== 'instructions') {
@@ -1733,7 +1763,7 @@
             </div>
             ${picked !== null ? `
               <div class="mt-3 text-lg font-extrabold nikkud ${isPickedRight ? 'text-emerald-800' : 'text-rose-800'}">
-                ${isPickedRight ? '✅ תשובה נכונה!' : '❌ תשובה לא נכונה, נסו שוב!'}
+                ${isPickedRight ? '✅ תְּשׁוּבָה נְכוֹנָה!' : '❌ תְּשׁוּבָה לֹא נְכוֹנָה, נַסּוּ שׁוּב!'}
               </div>
             ` : ''}
           `;
@@ -1791,11 +1821,11 @@
       }
 
       if (state.pyramidSteps[idx] < pyr.lines.length) {
-        state.pyramidSteps[idx]++;
-        playTone(440 + state.pyramidSteps[idx] * 55, 0.15);
+        state.pyramidSteps[idx] += 1;
+        playTone(460 + state.pyramidSteps[idx] * 45, 0.12);
       } else {
         state.pyramidQuestionOpen[idx] = true;
-        playTone(554.37, 0.14);
+        playTone(620, 0.14);
       }
       renderRoom1();
     }
@@ -1817,73 +1847,7 @@
         }
       } else {
         playErrorSound();
-        showToast('❌ תשובה לא נכונה. בִּדְקוּ שׁוּב בַּפִּירָמִידָה וּבַחֲרוּ אֶת הַמִּלָּה הַנְּכוֹנָה!', 'error');
-      }
-      renderRoom1();
-    }
-
-    function renderRoom1CodeBoard() {
-      const slotsEl = document.getElementById('room1-code-slots');
-      const btnsEl = document.getElementById('room1-letter-buttons');
-      if (!slotsEl || !btnsEl) return;
-
-      slotsEl.innerHTML = [0, 1, 2, 3].map(i => `
-        <div class="w-16 h-16 rounded-2xl bg-white border-4 border-amber-500 flex items-center justify-center text-3xl font-black text-royal-950 shadow">
-          ${state.r1EnteredCode[i] || '_'}
-        </div>
-      `).join('');
-
-      const scrambled = [
-        { letter: 'ו', origIdx: 2 },
-        { letter: 'א', origIdx: 0 },
-        { letter: 'ף', origIdx: 3 },
-        { letter: 'ל', origIdx: 1 }
-      ];
-
-      btnsEl.innerHTML = scrambled.map(item => `
-        <button type="button" onclick="pickRoom1Letter('${item.letter}')"
-          class="w-16 h-16 rounded-2xl bg-royal-700 hover:bg-royal-600 text-white font-black text-3xl border-3 border-royal-950 shadow-md transition">
-          ${item.letter}
-        </button>
-      `).join('');
-    }
-
-    function pickRoom1Letter(letter) {
-      if (state.r1EnteredCode.length >= 4) return;
-      state.r1EnteredCode.push(letter);
-      playTone(540, 0.12);
-      renderRoom1CodeBoard();
-    }
-
-    function resetRoom1Code() {
-      state.r1EnteredCode = [];
-      renderRoom1CodeBoard();
-    }
-
-    function solveRoom1() {
-      const word = state.r1EnteredCode.join('');
-      if (word !== 'אלוף') {
-        playErrorSound();
-        showToast('❌ סֵדֶר הָאוֹתִיּוֹת עֲדַיִן לֹא נָכוֹן. סַדְּרוּ מִפִּירָמִידָה 1 עַד פִּירָמִידָה 4!', 'error');
-        return;
-      }
-      const doorInput = document.getElementById('door-code-input-0');
-      if (doorInput) doorInput.value = 'אלוף';
-      tryOpenBigDoor(0);
-    }
-
-    // =========================================================================
-    // חדר 2: מבוך המילים המתחפשות (הומוגרפים -> קוד: פְּרָס)
-    // =========================================================================
-    function ensureRoom2Order() {
-      if (!state.r2Order || state.r2Order.length !== ROOM2_HOMOGRAPHS.length) {
-        state.r2Order = ROOM2_HOMOGRAPHS.map(() => (Math.random() < 0.5 ? [0, 1] : [1, 0]));
-        // מוודאים שיש פיזור מאוזן בין ימין לשמאל
-        const firstPositions = state.r2Order.map(pair => pair[0]);
-        if (firstPositions.every(v => v === 0) || firstPositions.every(v => v === 1)) {
-          state.r2Order[0] = [1, 0];
-          state.r2Order[1] = [0, 1];
-        }
+        showToast('❌ יֵשׁ מִשְׁפָּטִים עִם סִמּוּן ❌. תַּקְּנוּ אוֹתָם וּבִדְקוּ שׁוּב!', 'error');
       }
     }
 
@@ -1965,7 +1929,7 @@
         showToast('🎉 מְצֻיָּן! כָּל הַמִּלִּים הַמִּתְחַפְּשׂוֹת נְכוֹנוֹת! קוֹד הַדֶּלֶת הוּא: פְּרָס', 'success');
       } else {
         playErrorSound();
-        showToast('❌ יֵשׁ מִשְׁפָּטִים עִם סימון ❌. תַּקְּנוּ אוֹתָם וּבִדְקוּ שׁוּב!', 'error');
+        showToast('❌ יֵשׁ עֲצָמוֹת עִם סִמּוּן ❌. בִּדְקוּ שׁוּב אֵיזוֹ מִלָּה אֲמִתִּית וְאֵיזוֹ מִלַּת תֶּפֶל!', 'error');
       }
     }
 
@@ -2169,7 +2133,7 @@
 
       if (!storyRight) {
         playErrorSound();
-        showToast('❌ סֵדֶר הַמִּשְׁפָּטִים עִם סימון ❌ אֵינוֹ נָכוֹן. לַחֲצוּ עַל מִשְׁפָּט כְּדֵי לְהָזִיז אוֹתוֹ וְנַסּוּ שׁוּב!', 'error');
+        showToast('❌ סֵדֶר הַמִּשְׁפָּטִים עִם סִמּוּן ❌ אֵינוֹ נָכוֹן. לַחֲצוּ עַל מִשְׁפָּט כְּדֵי לְהָזִיז אוֹתוֹ וְנַסּוּ שׁוּב!', 'error');
         return;
       }
 
