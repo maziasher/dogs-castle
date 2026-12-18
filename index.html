@@ -61,6 +61,17 @@
       letter-spacing: 0.01em;
     }
 
+    /* בולד עדין ונעים לקריאה עם ניקוד */
+    .font-black {
+      font-weight: 700 !important;
+    }
+    .font-extrabold {
+      font-weight: 600 !important;
+    }
+    .font-bold, strong {
+      font-weight: 600 !important;
+    }
+
     /* אנימציות משחק */
     @keyframes floatCloud {
       0%, 100% { transform: translateX(0px); }
@@ -291,6 +302,13 @@
           <span>מַפַּת הַטִּירָה</span>
         </button>
 
+        <button type="button" onclick="openInstructionsPage()"
+          class="px-3.5 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-royal-950 font-bold text-base border-2 border-amber-400 transition flex items-center gap-1 nikkud"
+          title="צְפֵה בְּהוֹרָאוֹת הַמִּשְׂחָק">
+          <span>📜</span>
+          <span>הוֹרָאוֹת הַמִּשְׂחָק</span>
+        </button>
+
         <button type="button" id="sound-toggle-btn" onclick="toggleSound()"
           class="w-11 h-11 rounded-2xl bg-royal-800 hover:bg-royal-700 border-2 border-royal-500 flex items-center justify-center text-xl transition"
           title="הַפְעֵל אוֹ הַשְׁתֵּק צְלִילִים">
@@ -407,7 +425,7 @@
 
       <!-- כפתור המשך למסך הפתיחה -->
       <div class="text-center">
-        <button type="button" onclick="openStartFromInstructions()"
+        <button type="button" id="instructions-continue-btn" onclick="openStartFromInstructions()"
           class="game-btn-gold text-royal-950 font-black text-2xl sm:text-3xl px-12 py-4 rounded-3xl inline-flex items-center gap-3 nikkud">
           <span>🐾</span>
           <span>הֵבַנּוּ! לִבְחִירַת גּוּר וּמְשַׂחֲקִים</span>
@@ -724,6 +742,12 @@
 
       <!-- כפתורי ניווט כלליים בסיום -->
       <div class="flex flex-wrap justify-center gap-4 mt-8 no-print">
+        <button type="button" onclick="openInstructionsPage()"
+          class="px-7 py-4 rounded-3xl bg-amber-100 hover:bg-amber-200 text-royal-950 font-bold text-xl border-3 border-amber-400 inline-flex items-center gap-2 nikkud">
+          <span>📜</span>
+          <span>הוֹרָאוֹת הַמִּשְׂחָק</span>
+        </button>
+
         <button type="button" onclick="openCastleMap()"
           class="px-7 py-4 rounded-3xl bg-white hover:bg-royal-50 text-royal-950 font-bold text-xl border-3 border-royal-400 inline-flex items-center gap-2 nikkud">
           <span>🏰</span>
@@ -747,6 +771,7 @@
     // =========================================================================
     const state = {
       screen: 'instructions',
+      lastScreenBeforeInstructions: null,
       puppyKey: 'boni',
       players: [],
       soundOn: true,
@@ -880,20 +905,47 @@
     function playTone(freq, duration = 0.25, type = 'sine', volume = 0.25, delay = 0) {
       if (!state.soundOn) return;
       const runTone = () => {
-        const url = getWavDataUrl(`tone_${Math.round(freq)}_${Math.round(duration * 100)}_${type}`, 22050, duration, (t, dur) => {
-          const env = Math.min(1, t / 0.015) * Math.pow(Math.max(0, 1 - t / dur), 1.4);
-          const phase = 2 * Math.PI * freq * t;
-          let wave = Math.sin(phase);
-          if (type === 'triangle') {
-            wave = (2 / Math.PI) * Math.asin(Math.sin(phase));
-          } else if (type === 'sawtooth') {
-            wave = 2 * ((freq * t) % 1) - 1;
-          } else if (type === 'square') {
-            wave = Math.sin(phase) >= 0 ? 0.7 : -0.7;
+        // הפעלה ישירה ב-Web Audio API (אמין יותר בלפטופ ובדפדפני שולחן עבודה)
+        let playedViaWebAudio = false;
+        try {
+          const ctx = ensureAudioCtx();
+          if (ctx) {
+            if (ctx.state === 'suspended') {
+              ctx.resume().catch(() => {});
+            }
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(Math.min(0.65, volume), now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+            playedViaWebAudio = true;
           }
-          return wave * env * 0.75;
-        });
-        playHtml5Audio(url, Math.min(1, volume * 2.2));
+        } catch (e) {}
+
+        // גיבוי ב-HTML5 WAV עבור מכשירים ניידים או מצבים שבהם Web Audio לא זמין
+        if (!playedViaWebAudio) {
+          const url = getWavDataUrl(`tone_${Math.round(freq)}_${Math.round(duration * 100)}_${type}`, 22050, duration, (t, dur) => {
+            const env = Math.min(1, t / 0.015) * Math.pow(Math.max(0, 1 - t / dur), 1.4);
+            const phase = 2 * Math.PI * freq * t;
+            let wave = Math.sin(phase);
+            if (type === 'triangle') {
+              wave = (2 / Math.PI) * Math.asin(Math.sin(phase));
+            } else if (type === 'sawtooth') {
+              wave = 2 * ((freq * t) % 1) - 1;
+            } else if (type === 'square') {
+              wave = Math.sin(phase) >= 0 ? 0.7 : -0.7;
+            }
+            return wave * env * 0.75;
+          });
+          playHtml5Audio(url, Math.min(1, volume * 2.2));
+        }
       };
       if (delay > 0) {
         setTimeout(runTone, delay * 1000);
@@ -1275,31 +1327,31 @@
         banner.classList.add('bg-amber-100', 'border-amber-500', 'text-amber-950');
         iconEl.textContent = '🐾';
       }
-
-      textEl.textContent = message;
-      banner.classList.remove('hidden');
-
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        hideToast();
-      }, 6500);
-    }
-
-    function hideToast() {
-      const banner = document.getElementById('feedback-banner');
-      if (banner) banner.classList.add('hidden');
-    }
-
-    function showCompanionHint() {
-      const puppy = PUPPIES[state.puppyKey] || PUPPIES.boni;
-      const hint = ROOM_HINTS[state.screen] || ROOM_HINTS.map;
-      playTone(587.33, 0.15);
-      showToast(`💡 ${puppy.name} לוֹחֵשׁ רֶמֶז: ${hint}`, 'info');
+    function openInstructionsPage() {
+      playTone(523.25, 0.14);
+      if (state.screen !== 'instructions') {
+        state.lastScreenBeforeInstructions = state.screen;
+      }
+      const btn = document.getElementById('instructions-continue-btn');
+      if (btn) {
+        if (state.lastScreenBeforeInstructions && state.lastScreenBeforeInstructions !== 'start') {
+          btn.innerHTML = '<span>↩️</span><span>חֲזָרָה לַמִּשְׂחָק</span>';
+        } else {
+          btn.innerHTML = '<span>🐾</span><span>הֵבַנּוּ! לִבְחִירַת גּוּר וּמְשַׂחֲקִים</span>';
+        }
+      }
+      switchScreen('instructions');
     }
 
     function openStartFromInstructions() {
       playTone(523.25, 0.14);
-      switchScreen('start');
+      if (state.lastScreenBeforeInstructions && state.lastScreenBeforeInstructions !== 'instructions') {
+        const target = state.lastScreenBeforeInstructions;
+        state.lastScreenBeforeInstructions = null;
+        switchScreen(target);
+      } else {
+        switchScreen('start');
+      }
     }
 
     function switchScreen(targetScreen) {
