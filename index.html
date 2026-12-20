@@ -206,41 +206,31 @@
       animation: fallConfetti linear forwards;
     }
     @keyframes fallConfetti {
-      to {
-        transform: translateY(108vh) rotate(720deg);
-      }
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
     }
-    /* הדפסה נקייה של התעודה הנבחרת בלבד */
+
     @media print {
-      body * {
-        visibility: hidden;
-      }
-      .printing-this-cert, .printing-this-cert * {
-        visibility: visible;
-      }
-      .printing-this-cert {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: auto;
-        margin: 0;
-        padding: 28px;
-        box-shadow: none !important;
-        border: 10px double #ca8a04 !important;
-        background: #fffbeb !important;
-        z-index: 9999;
+      body {
+        background: white !important;
       }
       .no-print {
         display: none !important;
       }
+      .printing-this-cert {
+        display: block !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
-<body class="selection:bg-gold-300 selection:text-royal-950">
-
-  <!-- רקע שמיים, ירח, כוכבים ועננים -->
+<body>
+  <!-- רקע שמיים, ירח, כוכבים, עננים וטירה מלכותית -->
   <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-    <svg viewBox="0 0 1440 900" class="w-full h-full object-cover opacity-35" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 1440 900" class="w-full h-full object-cover opacity-55" preserveAspectRatio="xMidYMid slice">
+      <!-- ירח וכוכבים -->
       <circle cx="150" cy="110" r="46" fill="#fef08a" />
       <circle cx="172" cy="96" r="40" fill="#2e1065" />
       <circle cx="340" cy="85" r="4" fill="#fef9c3" />
@@ -248,13 +238,44 @@
       <circle cx="790" cy="75" r="5" fill="#fef9c3" />
       <circle cx="1060" cy="120" r="4" fill="#fef9c3" />
       <circle cx="1290" cy="90" r="5" fill="#fef9c3" />
+      <circle cx="240" cy="210" r="2.5" fill="#fde047" />
+      <circle cx="940" cy="180" r="3" fill="#fde047" />
+      <!-- עננים -->
       <g class="cloud-drift" fill="#6d28d9" opacity="0.55">
         <ellipse cx="420" cy="180" rx="75" ry="26" />
         <ellipse cx="465" cy="168" rx="50" ry="24" />
         <ellipse cx="1050" cy="210" rx="85" ry="28" />
         <ellipse cx="1005" cy="195" rx="52" ry="24" />
       </g>
-      <path d="M0,900 L0,730 Q360,640 720,730 T1440,700 L1440,900 Z" fill="#1e0538" />
+      <!-- צללית טירה מלכותית -->
+      <g fill="#260c4c">
+        <!-- מגדל שמאלי -->
+        <rect x="80" y="540" width="90" height="260" />
+        <polygon points="65,540 125,440 185,540" fill="#3b0764" />
+        <rect x="115" y="575" width="20" height="32" rx="10" fill="#fde047" opacity="0.85" />
+        <rect x="115" y="640" width="20" height="32" rx="10" fill="#fde047" opacity="0.7" />
+        <!-- מגדל מרכזי גבוה -->
+        <rect x="610" y="450" width="220" height="350" />
+        <rect x="665" y="340" width="110" height="120" />
+        <polygon points="645,340 720,220 795,340" fill="#3b0764" />
+        <line x1="720" y1="220" x2="720" y2="175" stroke="#facc15" stroke-width="4" />
+        <polygon class="castle-flag" points="720,178 765,192 720,206" fill="#facc15" />
+        <rect x="704" y="385" width="32" height="46" rx="16" fill="#fef08a" opacity="0.9" />
+        <rect x="645" y="510" width="24" height="38" rx="12" fill="#fde047" opacity="0.85" />
+        <rect x="771" y="510" width="24" height="38" rx="12" fill="#fde047" opacity="0.85" />
+        <!-- שער מרכזי -->
+        <path d="M685,800 L685,680 Q720,630 755,680 L755,800 Z" fill="#1e0538" stroke="#facc15" stroke-width="4" opacity="0.9" />
+        <!-- מגדל ימני -->
+        <rect x="1270" y="520" width="90" height="280" />
+        <polygon points="1255,520 1315,420 1375,520" fill="#3b0764" />
+        <rect x="1305" y="560" width="20" height="32" rx="10" fill="#fde047" opacity="0.85" />
+        <rect x="1305" y="625" width="20" height="32" rx="10" fill="#fde047" opacity="0.7" />
+        <!-- חומות מחברות -->
+        <rect x="170" y="630" width="440" height="170" />
+        <rect x="830" y="630" width="440" height="170" />
+      </g>
+      <!-- גבעות קדמיות -->
+      <path d="M0,900 L0,760 Q360,690 720,760 T1440,740 L1440,900 Z" fill="#1e0538" />
     </svg>
   </div>
 
@@ -268,6 +289,7 @@
         <div>
           <div class="text-xs text-gold-300 font-bold nikkud">מְאַלְּפוֹת הַטִּירָה:</div>
           <div id="hud-players-name" class="text-lg font-extrabold text-white truncate max-w-[180px] sm:max-w-[240px]"></div>
+          <div id="hud-dog-trait" class="text-xs text-royal-200 nikkud"></div>
         </div>
       </div>
 
@@ -282,56 +304,55 @@
         </div>
       </div>
 
-      <!-- מונה חטיפי אילוף וכפתורי שליטה -->
+      <!-- כפתורי שליטה -->
       <div class="flex items-center gap-2">
-        <div class="bg-amber-500/20 border border-amber-400 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="חֲטִיפֵי אִלּוּף שֶׁנֶּאֶסְפוּ">
-          <span class="text-xl">🦴</span>
-          <span id="hud-treats-count" class="font-black text-gold-300 text-lg">0</span>
-        </div>
-
-        <button type="button" onclick="showCompanionHint()"
-          class="px-3.5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-royal-950 font-extrabold text-base border-2 border-amber-600 transition flex items-center gap-1 nikkud"
-          title="קַבֵּל רֶמֶז מֵהַגּוּר הַמְּלַוֶּה">
-          <span>💡</span>
-          <span>רֶמֶז</span>
+        <button type="button" onclick="switchScreen('start')" class="bg-royal-100 hover:bg-royal-200 text-royal-950 font-bold px-3.5 py-2 rounded-2xl border-2 border-royal-300 text-sm sm:text-base nikkud" title="חֲזָרָה לַדַּף הַפּוֹתֵחַ">
+          🏠 דַּף פּוֹתֵחַ
         </button>
-
-        <button type="button" id="hud-map-btn" onclick="openCastleMap()"
-          class="hidden px-3.5 py-2 rounded-2xl bg-royal-700 hover:bg-royal-600 text-white font-bold text-base border-2 border-royal-400 transition flex items-center gap-1 nikkud">
-          <span>🏰</span>
-          <span>מַפַּת הַטִּירָה</span>
+        <button type="button" onclick="openInstructionsPage()" class="bg-amber-100 hover:bg-amber-200 text-royal-950 font-bold px-3.5 py-2 rounded-2xl border-2 border-amber-400 text-sm sm:text-base nikkud" title="הוֹרָאוֹת הַמִּשְׂחָק">
+          📜 הוֹרָאוֹת
         </button>
-
-        <button type="button" onclick="openInstructionsPage()"
-          class="px-3.5 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-royal-950 font-bold text-base border-2 border-amber-400 transition flex items-center gap-1 nikkud"
-          title="צְפֵה בְּהוֹרָאוֹת הַמִּשְׂחָק">
-          <span>📜</span>
-          <span>הוֹרָאוֹת הַמִּשְׂחָק</span>
+        <button type="button" id="hud-map-btn" onclick="openCastleMap()" class="hidden bg-royal-800 hover:bg-royal-700 text-white font-bold px-3.5 py-2 rounded-2xl border-2 border-royal-500 text-sm sm:text-base nikkud">
+          🗺️ מַפַּת הַטִּירָה
         </button>
-
-        <button type="button" id="sound-toggle-btn" onclick="toggleSound()"
-          class="w-11 h-11 rounded-2xl bg-royal-800 hover:bg-royal-700 border-2 border-royal-500 flex items-center justify-center text-xl transition"
-          title="הַפְעֵל אוֹ הַשְׁתֵּק צְלִילִים">
+        <button type="button" id="sound-toggle-btn" onclick="toggleSound()" class="bg-royal-800 hover:bg-royal-700 text-white px-3 py-2 rounded-2xl border-2 border-royal-500 text-xl" title="שֶׁמַע">
           🔊
         </button>
       </div>
     </header>
 
-    <!-- הודעת משוב / רמז צפה -->
-    <div id="feedback-banner" class="hidden mb-5 rounded-2xl p-4 border-3 shadow-xl flex items-center justify-between gap-3 screen-enter">
+    <!-- הודעת משוב ורמזים צפה -->
+    <div id="feedback-banner" class="hidden mb-5 rounded-2xl p-4 border-3 shadow-xl flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span id="feedback-icon" class="text-3xl">🐾</span>
-        <p id="feedback-text" class="font-bold text-lg sm:text-xl nikkud"></p>
+        <span id="feedback-text" class="text-lg sm:text-xl font-bold nikkud"></span>
       </div>
-      <button type="button" onclick="hideToast()" class="px-3 py-1 rounded-xl bg-black/10 hover:bg-black/20 font-bold text-base">✕</button>
+      <button type="button" onclick="hideToast()" class="px-3 py-1 rounded-xl bg-black/10 hover:bg-black/20 font-bold text-lg">✕</button>
     </div>
 
     <!-- =================================================================== -->
-    <!-- דף הוראות פתיחה מנוקד ומעוצב                                        -->
+    <!-- דף הוראות למשחק (מנוקד ומעוצב)                                     -->
     <!-- =================================================================== -->
     <section id="screen-instructions" class="bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-10 screen-enter">
       <!-- כותרת עליונה ושם המשחק -->
-      <div class="text-center mb-8">
+      <div class="text-center mb-8 bg-gradient-to-b from-royal-50 to-amber-50 rounded-3xl border-3 border-gold-300 p-6 shadow-inner">
+        <div class="flex justify-center items-center gap-4 mb-3">
+          <span class="text-4xl sm:text-5xl">🏰</span>
+          <div class="w-20 h-20 sm:w-24 sm:h-24">
+            <svg viewBox="0 0 160 150" class="w-full h-full dog-idle" aria-hidden="true">
+              <ellipse cx="85" cy="112" rx="38" ry="26" fill="#f59e0b" stroke="#3b0764" stroke-width="3" />
+              <ellipse cx="42" cy="64" rx="13" ry="24" transform="rotate(16 42 64)" fill="#b45309" stroke="#3b0764" stroke-width="3" />
+              <ellipse cx="122" cy="64" rx="13" ry="24" transform="rotate(-16 122 64)" fill="#b45309" stroke="#3b0764" stroke-width="3" />
+              <circle cx="82" cy="62" r="34" fill="#f59e0b" stroke="#3b0764" stroke-width="3" />
+              <circle cx="70" cy="56" r="5" fill="#1e1b4b" />
+              <circle cx="94" cy="56" r="5" fill="#1e1b4b" />
+              <ellipse cx="82" cy="70" rx="14" ry="10" fill="#fef3c7" />
+              <ellipse cx="82" cy="66" rx="6" ry="4.5" fill="#1e1b4b" />
+              <path d="M74,75 Q82,83 90,75" stroke="#1e1b4b" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            </svg>
+          </div>
+          <span class="text-4xl sm:text-5xl">🗝️</span>
+        </div>
         <div class="inline-flex items-center gap-2 bg-royal-100 text-royal-900 px-5 py-1.5 rounded-full font-extrabold text-lg border-2 border-royal-300 mb-3 nikkud">
           <span>📜</span>
           <span>דַּף הוֹרָאוֹת לַמִּשְׂחָק</span>
@@ -340,28 +361,43 @@
           הַטִּירָה הַמַּלְכוּתִית לְאִלּוּף כְּלָבִים
         </h1>
         <p class="text-xl text-royal-800 max-w-2xl mx-auto nikkud">
-          מִשְׂחַק חֲדַר בְּרִיחָה דִּיגִיטָלִי מְהַנֶּה וּמְנֻקָּד לְתִרְגּוּל קְרִיאָה, הֲבָנָה וְכְתִיבָה!
+          בּוֹאוּ לְפַצֵּחַ אֶת חֲדַר הַבְּרִיחָה הַדִּיגִיטָלִי! מִשְׂחָק מְנֻקָּד וּמְהַנֶּה שֶׁמְּחַזֵּק דִּיּוּק, שֶׁטֶף קְרִיאָה וַהֲבָנַת הַנִּקְרָא.
         </p>
       </div>
 
-      <!-- פרטים בסיסיים -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <div class="bg-amber-50 rounded-3xl border-3 border-amber-300 p-5 flex items-start gap-4">
-          <div class="text-4xl">👧👦</div>
+      <!-- גיל השחקנים ותכולת המשחק -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+        <div class="bg-gradient-to-br from-amber-50 to-yellow-100 rounded-3xl border-3 border-amber-400 p-6 flex items-center gap-4 shadow-md">
+          <div class="w-16 h-16 shrink-0 bg-white rounded-2xl border-2 border-amber-300 flex items-center justify-center shadow-sm">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
+              <circle cx="22" cy="22" r="9" fill="#f59e0b" />
+              <path d="M8,50 Q22,34 36,50" fill="#7c3aed" />
+              <circle cx="44" cy="24" r="8" fill="#ec4899" />
+              <path d="M31,50 Q44,36 57,50" fill="#10b981" />
+            </svg>
+          </div>
           <div>
-            <h2 class="text-2xl font-black text-amber-950 mb-1 nikkud">גִּיל וּמִסְפַּר שַׂחְקָנִים</h2>
-            <p class="text-lg sm:text-xl text-amber-900 font-bold nikkud">
-              גִּיל: כִּתּוֹת ב׳–ד׳ (בְּנֵי 7–10) &bull; 1–4 שַׂחְקָנִים
+            <h2 class="text-2xl font-black text-amber-950 mb-1 nikkud">גִּיל הַשַּׂחְקָנִים וּמִסְפָּרָם</h2>
+            <p class="text-lg text-amber-900 font-bold nikkud">
+              גִּיל: כִּתּוֹת ב׳–ד׳ (7–10)<br />
+              מִסְפָּר שַׂחְקָנִים: 1–4 שַׂחְקָנִים
             </p>
           </div>
         </div>
 
-        <div class="bg-royal-50 rounded-3xl border-3 border-royal-200 p-5 flex items-start gap-4">
-          <div class="text-4xl">📦</div>
+        <div class="bg-gradient-to-br from-royal-50 to-indigo-100 rounded-3xl border-3 border-royal-300 p-6 flex items-center gap-4 shadow-md">
+          <div class="w-16 h-16 shrink-0 bg-white rounded-2xl border-2 border-royal-200 flex items-center justify-center shadow-sm">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
+              <rect x="10" y="20" width="44" height="32" rx="6" fill="#fde047" stroke="#92400e" stroke-width="3" />
+              <path d="M10,28 L54,28" stroke="#b45309" stroke-width="3" />
+              <circle cx="32" cy="36" r="5" fill="#7c3aed" />
+              <path d="M22,20 L22,12 L42,12 L42,20" fill="none" stroke="#92400e" stroke-width="3" />
+            </svg>
+          </div>
           <div>
             <h2 class="text-2xl font-black text-royal-950 mb-1 nikkud">תְּכוּלַת הַמִּשְׂחָק</h2>
             <p class="text-lg text-royal-800 font-medium nikkud">
-              3 גּוּרִים מְלַוִּים (בּוֹנִי, לוּנָה, רֶקְס), 4 חֲדָרִים עִם דְּלָתוֹת נִפְתָּחוֹת, 4 מַפְתְּחוֹת זָהָב, חֲטִיפֵי אִלּוּף, וּתְעוּדוֹת הַצְטַיְּנוּת אִישִׁיּוֹת לְהַדְפָּסָה.
+              3 גּוּרִים מְלַוִּים (בּוֹנִי, לוּנָה, רֶקְס), 4 חֲדָרִים עִם דְּלָתוֹת נִפְתָּחוֹת, 4 מַפְתְּחוֹת זָהָב, וּתְעוּדוֹת הַצְטַיְּנוּת אִישִׁיּוֹת לְהַדְפָּסָה.
             </p>
           </div>
         </div>
@@ -375,52 +411,54 @@
             <span>מַטָּרָה לִמּוּדִית</span>
           </h2>
           <p class="text-lg text-emerald-900 nikkud">
-            לְחַזֵּק אֶת הַשֶּׁטֶף וְהַדִּיּוּק בַּקְּרִיאָה. שִׁמּוּשׁ בְּפִירָמִידוֹת מִלִּים, הַבְחָנָה בֵּין מִלִּים הוֹמוֹגְרָפִיּוֹת (מִלִּים שֶׁמַּשְׁמָעוּתָן מִשְׁתַּנָּה לְפִי הַנִּקּוּד), מִיּוּן מִלִּים אֲמִתִּיּוֹת מוּל מִלּוֹת תֶּפֶל וְסִדּוּר מִשְׁפָּטִים לְסִפּוּר רָצִיף.
+            לְחַזֵּק אֶת הַשֶּׁטֶף וְהַדִּיּוּק בַּקְּרִיאָה, הַרְחָבַת אוֹצַר מִלִּים, הֲבָנַת הַנִּקְרָא וַהֲבָנָה מִתּוֹךְ הַהֶקְשֵׁר. שִׁמּוּשׁ בְּפִירָמִידוֹת מִלִּים, הַבְחָנָה בֵּין מִלִּים הוֹמוֹגְרָפִיּוֹת (מִלִּים שֶׁמַּשְׁמָעוּתָן מִשְׁתַּנָּה לְפִי הַנִּקּוּד), מִיּוּן מִלִּים אֲמִתִּיּוֹת מוּל מִלּוֹת תֶּפֶל וְסִדּוּר מִשְׁפָּטִים לְסִפּוּר רָצִיף.
           </p>
         </div>
-
         <div class="bg-sky-50 rounded-3xl border-3 border-sky-300 p-5">
           <h2 class="text-2xl font-black text-sky-950 mb-2 flex items-center gap-2 nikkud">
-            <span>🏆</span>
+            <span>🎯</span>
             <span>מַטְּרַת הַמִּשְׂחָק</span>
           </h2>
           <p class="text-lg text-sky-900 nikkud">
-            לִפְתֹּר בְּהַצְלָחָה אֶת הַמְּשִׂימוֹת בְּאַרְבַּעַת חַדְרֵי הַטִּירָה, לִפְתֹּחַ אֶת כָּל 4 הַדְּלָתוֹת הַגְּדוֹלוֹת בְּעֶזְרַת הַקּוֹדִים הַסּוֹדִיִּים, לֶאֱסֹף 4 מַפְתְּחוֹת זָהָב וְלִפְתֹּחַ אֶת שַׁעַר הַמֶּלֶךְ!
+            לַעֲבֹר אֶת כָּל אַרְבַּעַת חַדְרֵי הַטִּירָה, לִפְתֹּר אֶת הַמְּשִׂימוֹת וְלֶאֱסֹף אֶת 4 מַפְתְּחוֹת הַזָּהָב כְּדֵי לִפְתֹּחַ אֶת שַׁעַר הַמֶּלֶךְ וּלְקַבֵּל תְּעוּדַת מְאַלֵּף מִצְטַיֵּן!
           </p>
         </div>
       </div>
 
-      <!-- מהלך המשחק -->
-      <div class="bg-gradient-to-b from-royal-50 to-white rounded-3xl border-3 border-royal-300 p-5 sm:p-6 mb-8">
-        <h2 class="text-2xl sm:text-3xl font-black text-royal-950 mb-4 flex items-center gap-2 nikkud">
-          <span>🗺️</span>
-          <span>מַהֲלַךְ הַמִּשְׂחָק</span>
+      <!-- איך משחקים לפי מספר השחקנים -->
+      <div class="bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 rounded-3xl border-3 border-amber-300 p-6 mb-6 shadow-md">
+        <h2 class="text-2xl sm:text-3xl font-black text-amber-950 mb-4 flex items-center gap-3 nikkud">
+          <span class="text-3xl">🤝</span>
+          <span>מַהֲלַךְ הַמִּשְׂחָק וְשִׁתּוּף פְּעֻלָּה</span>
         </h2>
-        <ol class="space-y-3 text-lg sm:text-xl text-royal-900 nikkud">
-          <li class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-royal-100">
-            <span class="w-8 h-8 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">1</span>
-            <span><strong>הֲכָנָה:</strong> בּוֹחֲרִים גּוּר מְלַוֶּה, מַקְלִידִים אֶת שְׁמוֹת הַשַּׂחְקָנִים וּמְסַמְּנִים <strong>בַּת</strong> אוֹ <strong>בֵּן</strong> לְכָל מִשְׁתַּתֵּף.</span>
-          </li>
-          <li class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-royal-100">
-            <span class="w-8 h-8 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">2</span>
-            <span><strong>חֶדֶר 1 – 4 הַפִּירָמִידוֹת:</strong> קוֹרְאִים בְּקוֹל כָּל פִּירָמִידָה, עוֹנִים עַל שְׁאֵלָה קְצָרָה וּמְגַלִּים אֶת 4 הָאוֹתִיּוֹת שֶׁל קוֹד הַדֶּלֶת.</span>
-          </li>
-          <li class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-royal-100">
-            <span class="w-8 h-8 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">3</span>
-            <span><strong>חֶדֶר 2 – מְבוֹךְ הַמִּלִּים הַמִּתְחַפְּשׂוֹת:</strong> בּוֹחֲרִים לְכָל מִשְׁפָּט אֶת הַמִּלָּה הַמְּנֻקֶּדֶת הַנְּכוֹנָה מִתּוֹךְ צֶמֶד מִלִּים דּוֹמוֹת.</span>
-          </li>
-          <li class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-royal-100">
-            <span class="w-8 h-8 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">4</span>
-            <span><strong>חֶדֶר 3 – קַעֲרַת הָעֲצָמוֹת וּמִלּוֹת הַתֶּפֶל:</strong> מַכְנִיסִים לְקַעֲרַת הָאֹכֶל רַק עֲצָמוֹת עִם מִלִּים אֲמִתִּיּוֹת וּמַשְׁאִירִים בַּצַּד אֶת מִלּוֹת הַתֶּפֶל.</span>
-          </li>
-          <li class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-royal-100">
-            <span class="w-8 h-8 rounded-full bg-royal-700 text-white font-black flex items-center justify-center shrink-0">5</span>
-            <span><strong>חֶדֶר 4 – מִגְדַּל הַמְּאַלְּפִים:</strong> מְסַדְּרִים 5 מִשְׁפָּטִים לְסִפּוּר רָצִיף, כּוֹתְבִים עֵצַת זָהָב לְאִלּוּף וּפוֹתְחִים אֶת שַׁעַר הַמֶּלֶךְ לְקַבָּלַת הַתְּעוּדוֹת!</span>
-          </li>
-        </ol>
-        <p class="mt-4 text-base sm:text-lg text-amber-900 bg-amber-100 border-2 border-amber-300 rounded-2xl px-4 py-2.5 font-bold nikkud">
-          💡 <strong>טִיפּ:</strong> בְּכָל שָׁלָב אֶפְשָׁר לִלְחֹץ עַל כַּפְתּוֹר <strong>"💡 רֶמֶז"</strong> שֶׁלְּמַעְלָה כְּדֵי לְקַבֵּל עֶזְרָה מֵהַגּוּר הַמְּלַוֶּה!
-        </p>
+        <div class="bg-white/95 rounded-2xl border-2 border-amber-300 p-5 text-lg sm:text-xl text-royal-900 shadow-sm nikkud">
+          <p class="mb-3">
+            הַמִּשְׂחָק מִתְנַהֵל בְּשִׁתּוּף פְּעֻלָּה מָלֵא בֵּין הַשַּׂחְקָנִים:
+          </p>
+          <ul class="space-y-2 list-disc list-inside text-royal-950">
+            <li>כָּל שַׂחְקָן מְבַצֵּעַ שָׁלָב אֶחָד (אוֹ מְשִׂימָה אַחַת) בְּתוֹרוֹ.</li>
+            <li>הַשַּׂחְקָן שֶׁאַחֲרָיו מְבַצֵּעַ אֶת הַשָּׁלָב הַבָּא — וְכָךְ הַלְּאָה בְּתוֹרוֹת.</li>
+            <li>בְּיַחַד מִתְיַעֲצִים, פּוֹתְחִים אֶת כָּל 4 הַדְּלָתוֹת, אוֹסְפִים אֶת מַפְתְּחוֹת הַזָּהָב וּמְקַבְּלִים תְּעוּדַת הַצְטַיְּנוּת!</li>
+          </ul>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-center text-base font-bold text-royal-900 nikkud">
+          <div class="bg-white rounded-2xl border-2 border-amber-200 p-3 shadow-sm">
+            <div class="text-2xl mb-1">🔺</div>
+            <div>שָׁלָב 1: פִּירָמִידוֹת</div>
+          </div>
+          <div class="bg-white rounded-2xl border-2 border-amber-200 p-3 shadow-sm">
+            <div class="text-2xl mb-1">🎭</div>
+            <div>שָׁלָב 2: הוֹמוֹגְרָפִיּוֹת</div>
+          </div>
+          <div class="bg-white rounded-2xl border-2 border-amber-200 p-3 shadow-sm">
+            <div class="text-2xl mb-1">🦴</div>
+            <div>שָׁלָב 3: מִלּוֹת תֶּפֶל</div>
+          </div>
+          <div class="bg-white rounded-2xl border-2 border-amber-200 p-3 shadow-sm">
+            <div class="text-2xl mb-1">👑</div>
+            <div>שָׁלָב 4: סִפּוּר וְעֵצָה</div>
+          </div>
+        </div>
       </div>
 
       <!-- כפתור המשך למסך הפתיחה -->
@@ -441,56 +479,50 @@
         <span>🐾</span>
         <span>הֲכָנָה לַהַרְפַּתְקָה</span>
       </div>
-      <h2 class="font-serif text-3xl sm:text-5xl font-black text-royal-950 mb-3 nikkud">
-        בַּחֲרוּ גּוּר מְלַוֶּה וּכְתְבוּ אֶת שְׁמוֹת הַמִּשְׁתַּתְּפִים
+      <h2 class="font-serif text-3xl sm:text-5xl font-black text-royal-950 mb-4 nikkud">
+        בַּחֲרוּ גּוּר מְלַוֶּה וְרִשְׁמוּ אֶת שְׁמוֹת הַמְּשַׂחֲקִים
       </h2>
-      <p class="text-xl text-royal-800 max-w-2xl mx-auto mb-6 nikkud">
-        כָּל מִשְׁתַּתֵּף וּמִשְׁתַּתֶּפֶת יְקַבְּלוּ בַּסּוֹף תְּעוּדַת הַצְטַיְּנוּת אִישִׁית!
-      </p>
 
       <!-- בחירת גור מלווה -->
-      <div class="mb-8">
-        <h3 class="text-2xl font-black text-royal-950 mb-4 nikkud">1. מִי הַגּוּר שֶׁיְּלַוֶּה אֶתְכֶם?</h3>
-        <div id="puppy-selector-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto"></div>
-      </div>
+      <div id="puppy-selector-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8"></div>
 
-      <!-- שמות המשתתפים ומין (בן / בת) -->
-      <div class="bg-amber-50 rounded-3xl border-3 border-amber-300 p-5 sm:p-6 max-w-2xl mx-auto mb-8 text-right">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="text-2xl font-black text-amber-950 nikkud">2. שְׁמוֹת הַמְּשַׂחֲקִים:</h3>
-          <button type="button" onclick="addPlayerInput('', 'girl')"
-            class="px-4 py-2 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-extrabold text-base transition nikkud">
-            ➕ הוֹסֵף מִשְׁתַּתֵּף/ת
+      <!-- רשימת שחקנים -->
+      <div class="bg-amber-50 rounded-3xl border-3 border-amber-300 p-5 sm:p-6 max-w-2xl mx-auto mb-6 text-right">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-2xl font-black text-amber-950 nikkud">👥 מִי מְשַׂחֵק/ת הַיּוֹם?</h3>
+          <button type="button" onclick="addPlayerInput()" class="px-4 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-base nikkud">
+            + הוֹסֵף שַׂחְקָן/ת
           </button>
         </div>
         <div id="players-inputs-list" class="space-y-3"></div>
       </div>
 
       <div class="flex flex-wrap justify-center gap-4">
-        <button type="button" onclick="switchScreen('instructions')"
-          class="px-7 py-4 rounded-3xl bg-royal-100 hover:bg-royal-200 text-royal-950 font-bold text-xl border-3 border-royal-300 inline-flex items-center gap-2 nikkud">
+        <button type="button" onclick="openInstructionsPage()"
+          class="px-7 py-4 rounded-3xl bg-amber-100 hover:bg-amber-200 text-royal-950 font-bold text-xl border-3 border-amber-400 inline-flex items-center gap-2 nikkud">
           <span>📜</span>
           <span>חֲזָרָה לַהוֹרָאוֹת</span>
         </button>
-
         <button type="button" onclick="startGame()"
           class="game-btn-gold text-royal-950 font-black text-2xl sm:text-3xl px-12 py-4 rounded-3xl inline-flex items-center gap-3 nikkud">
           <span>🏰</span>
-          <span>הִכָּנְסוּ לַטִּירָה!</span>
+          <span>הִכָּנֵס לְמַפַּת הַטִּירָה!</span>
         </button>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- מפת הטירה (4 חדרים ושער המלך)                                       -->
+    <!-- מפת הטירה (Castle Hub)                                             -->
     <!-- =================================================================== -->
     <section id="screen-map" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-8 screen-enter">
       <div class="text-center mb-6">
-        <span class="bg-royal-100 text-royal-900 px-4 py-1 rounded-full font-extrabold text-lg border-2 border-royal-300 nikkud">🗺️ מַפַּת הַטִּירָה הַמַּלְכוּתִית</span>
-        <h2 class="font-serif text-3xl sm:text-5xl font-black text-royal-950 mt-2 nikkud">בַּחֲרוּ חֶדֶר לִכְנִיסָה</h2>
-        <p class="text-xl text-royal-800 mt-1 nikkud">
-          יַחַד עִם <span class="companion-name-span font-black">בּוֹנִי</span>, פִּתְחוּ אֶת כָּל 4 הַדְּלָתוֹת וְאִסְפוּ אֶת מַפְתְּחוֹת הַזָּהָב!
-        </p>
+        <div class="inline-flex items-center gap-2 bg-royal-100 text-royal-900 px-5 py-1.5 rounded-full font-extrabold text-lg border-2 border-royal-300 mb-2 nikkud">
+          <span>🗺️</span>
+          <span>מַפַּת הַטִּירָה הַמַּלְכוּתִית</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black text-royal-950 nikkud">
+          בַּחֲרוּ דֶּלֶת כְּדֵי לְהִכָּנֵס לַחֶדֶר וְלֶאֱסֹף מַפְתֵּחַ זָהָב
+        </h2>
       </div>
 
       <div id="castle-doors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"></div>
@@ -509,257 +541,180 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- חדר 1: חדר 4 הפירמידות (קוד: אִלּוּף)                               -->
+    <!-- חדר 1: 4 פירמידות קריאה                                            -->
     <!-- =================================================================== -->
     <section id="screen-room-1" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-8 screen-enter">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-royal-100">
-        <div>
-          <span class="bg-royal-700 text-white px-4 py-1 rounded-full font-bold text-lg nikkud">חֶדֶר 1 מִתּוֹךְ 4</span>
-          <h2 class="text-3xl font-black text-royal-950 mt-1 nikkud">🔺 חֶדֶר 4 הַפִּירָמִידוֹת</h2>
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 bg-royal-100 text-royal-900 px-5 py-1.5 rounded-full font-extrabold text-lg border-2 border-royal-300 mb-2 nikkud">
+          <span>🔺</span>
+          <span>חֶדֶר 1: חֶדֶר 4 הַפִּירָמִידוֹת</span>
         </div>
-        <div class="bg-amber-100 px-4 py-2 rounded-2xl border-2 border-amber-400 font-bold text-amber-950 text-lg nikkud">
-          🎯 מַטָּרָה: לִקְרֹא 4 פִּירָמִידוֹת וְלַעֲנוֹת עַל שְׁאֵלָה קְצָרָה
-        </div>
+        <h2 class="text-3xl sm:text-4xl font-black text-royal-950 nikkud">
+          קִרְאוּ כָּל פִּירָמִידָה שׁוּרָה אַחַר שׁוּרָה וְגַלּוּ 4 אוֹתִיּוֹת!
+        </h2>
       </div>
 
       <!-- לשוניות 4 הפירמידות -->
       <div id="room1-pyramids-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6"></div>
 
-      <!-- אזור קריאת הפירמידה הפעילה -->
-      <div class="bg-royal-50 rounded-3xl border-3 border-royal-200 p-5 sm:p-6 text-center mb-6">
+      <!-- תצוגת הפירמידה הפעילה -->
+      <div class="bg-gradient-to-b from-royal-50 to-amber-50 rounded-3xl border-3 border-royal-300 p-6 mb-6 text-center shadow-inner">
         <h3 id="room1-pyramid-title" class="text-2xl sm:text-3xl font-black text-royal-950 mb-4 nikkud"></h3>
         <div id="room1-pyramid-lines" class="space-y-3 max-w-2xl mx-auto mb-5"></div>
-
-        <!-- שאלת הבנה קצרה בסוף הפירמידה -->
-        <div id="room1-pyramid-question" class="hidden bg-amber-50 rounded-3xl border-3 border-amber-400 p-5 max-w-xl mx-auto mb-5"></div>
-
+        <div id="room1-pyramid-question" class="hidden bg-white/90 rounded-2xl border-3 border-amber-400 p-5 max-w-2xl mx-auto mb-4 shadow-md"></div>
         <button type="button" id="room1-step-btn" onclick="advancePyramid()"
-          class="game-btn-purple text-white font-black text-xl sm:text-2xl px-9 py-3.5 rounded-2xl inline-flex items-center gap-2 nikkud">
+          class="game-btn-gold text-royal-950 font-black text-xl sm:text-2xl px-8 py-3.5 rounded-2xl inline-flex items-center gap-2 nikkud">
           <span>🐾</span>
-          <span>הַמְשֵׁךְ לַשּׁוּרָה הַבָּאָה</span>
+          <span>קָרָאתִי בְּקוֹל! הַמְשֵׁךְ לַשּׁוּרָה הַבָּאָה</span>
         </button>
       </div>
 
-      <!-- לוח הרכבת קוד 4 האותיות -->
-      <div id="room1-lock-panel" class="hidden bg-amber-50 rounded-3xl border-3 border-amber-400 p-5 sm:p-6 text-center mb-6">
-        <h3 class="text-2xl font-black text-amber-950 mb-2 nikkud">
-          🔑 גִּלִּיתֶם אֶת כָּל 4 הָאוֹתִיּוֹת! סַדְּרוּ אוֹתָן לַמִּלָּה הַסּוֹדִית:
-        </h3>
-        <div id="room1-code-slots" class="flex justify-center gap-3 my-4"></div>
-        <div id="room1-letter-buttons" class="flex justify-center gap-3 mb-4"></div>
-        <div class="flex flex-wrap justify-center gap-3">
-          <button type="button" onclick="resetRoom1Code()" class="px-5 py-2.5 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg nikkud">
-            🔄 נַקֵּה אוֹתִיּוֹת
-          </button>
-          <button type="button" onclick="solveRoom1()" class="game-btn-gold text-royal-950 font-black text-xl px-7 py-2.5 rounded-2xl nikkud">
-            ✅ אֲשֵׁר קוֹד וּפְתַח דֶּלֶת!
-          </button>
-        </div>
-      </div>
-
-      <!-- דלת גדולה בסוף חדר 1 -->
+      <!-- דלת החדר -->
       <div id="room1-door-stage"></div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- חדר 2: מבוך המילים המתחפשות (9 מילים הומוגרפיות -> קוד: פְּרָס)      -->
+    <!-- חדר 2: מבוך המילים המתחפשות (הומוגרפיות)                           -->
     <!-- =================================================================== -->
     <section id="screen-room-2" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-8 screen-enter">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-royal-100">
-        <div>
-          <span class="bg-royal-700 text-white px-4 py-1 rounded-full font-bold text-lg nikkud">חֶדֶר 2 מִתּוֹךְ 4</span>
-          <h2 class="text-3xl font-black text-royal-950 mt-1 nikkud">🎭 מְבוֹךְ הַמִּלִּים הַמִּתְחַפְּשׂוֹת</h2>
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-950 px-5 py-1.5 rounded-full font-extrabold text-lg border-2 border-amber-300 mb-2 nikkud">
+          <span>🎭</span>
+          <span>חֶדֶר 2: מְבוֹךְ הַמִּלִּים הַמִּתְחַפְּשׂוֹת</span>
         </div>
-        <button type="button" onclick="resetRoom2()" class="px-4 py-2 rounded-2xl bg-royal-100 hover:bg-royal-200 text-royal-900 font-bold text-lg nikkud">
-          🔄 אִפּוּס מִשְׁפָּטִים
-        </button>
-      </div>
-
-      <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-4 sm:p-5 mb-6">
-        <p class="text-xl text-amber-950 font-bold nikkud">
-          🎭 <strong>מִלִּים שֶׁנִּכְתָּבוֹת אוֹתוֹ הַדָּבָר בְּלִי נִקּוּד — אֲבָל הַנִּקּוּד מְשַׁנֶּה אֶת הַמַּשְׁמָעוּת!</strong>
-          קִרְאוּ כָּל מִשְׁפָּט וּבַחֲרוּ אֶת הַמִּלָּה הַמְּנֻקֶּדֶת הַנְּכוֹנָה:
-        </p>
+        <h2 class="text-3xl sm:text-4xl font-black text-royal-950 nikkud">
+          בַּחֲרוּ אֶת הַמִּלָּה הַמְּנֻקֶּדֶת הַנְּכוֹנָה לְכָל מִשְׁפָּט
+        </h2>
       </div>
 
       <div id="room2-homographs-list" class="space-y-4 mb-6"></div>
 
-      <div class="text-center mb-6">
-        <button type="button" onclick="checkRoom2Words()"
-          class="game-btn-purple text-white font-black text-2xl px-10 py-3.5 rounded-2xl inline-flex items-center gap-2 nikkud">
-          <span>🔍</span>
-          <span>בְּדֹק אֶת כָּל הַמִּלִּים וְקַבֵּל אֶת הַקּוֹד!</span>
+      <div class="flex flex-wrap justify-center gap-4 mb-8">
+        <button type="button" onclick="resetRoom2()" class="px-7 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 border-2 border-gray-300 text-royal-950 font-bold text-xl nikkud">
+          🔄 אִפּוּס בְּחִירוֹת
+        </button>
+        <button type="button" onclick="checkRoom2Words()" class="game-btn-gold text-royal-950 font-black text-2xl px-10 py-3 rounded-2xl nikkud">
+          ✅ בְּדֹק אֶת כָּל הַתְּשׁוּבוֹת
         </button>
       </div>
 
-      <!-- דלת גדולה בסוף חדר 2 -->
+      <!-- דלת החדר -->
       <div id="room2-door-stage"></div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- חדר 3: קערת העצמות ומילות התפל (מילים אמיתיות מול תפל -> אַהֲבָה) -->
+    <!-- חדר 3: קערת העצמות ומילות התפל                                     -->
     <!-- =================================================================== -->
     <section id="screen-room-3" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-8 screen-enter">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-royal-100">
-        <div>
-          <span class="bg-royal-700 text-white px-4 py-1 rounded-full font-bold text-lg nikkud">חֶדֶר 3 מִתּוֹךְ 4</span>
-          <h2 class="text-3xl font-black text-royal-950 mt-1 nikkud">🦴 קַעֲרַת הָעֲצָמוֹת וּמִלּוֹת הַתֶּפֶל</h2>
-        </div>
-        <div class="bg-amber-100 px-4 py-2 rounded-2xl border-2 border-amber-400 font-bold text-amber-950 text-lg nikkud">
-          🎯 מַטָּרָה: לְהַכְנִיס לְקַעֲרַת הָאֹכֶל רַק עֲצָמוֹת עִם מִלִּים אֲמִתִּיּוֹת
-        </div>
-      </div>
-
-      <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-4 sm:p-5 mb-6">
-        <p class="text-xl text-amber-950 font-bold nikkud">
-          🐶 <strong>עִזְרוּ לַגּוּר <span class="companion-name-span">בּוֹנִי</span> לֶאֱכֹל רַק מִלִּים אֲמִתִּיּוֹת!</strong>
-          עַל כָּל עֶצֶם כְּתוּבָה מִלָּה. אִם זוֹ <strong>מִלָּה אֲמִתִּית בְּעִבְרִית</strong> — הַכְנִיסוּ אוֹתָהּ לְקַעֲרַת הָאֹכֶל 🥣. אִם זוֹ <strong>מִלַּת תֶּפֶל</strong> (מִלָּה מֻמְצֵאת בְּלִי מַשְׁמָעוּת) — הַשְׁאִירוּ אוֹתָהּ בַּצַּד 🚫!
-        </p>
-      </div>
-
-      <!-- תצוגת קערת האוכל החיה של הגור -->
-      <div class="bg-gradient-to-b from-amber-100 to-orange-100 rounded-3xl border-4 border-amber-500 p-5 mb-6 text-center shadow-inner">
-        <div class="text-2xl font-black text-amber-950 mb-3 flex items-center justify-center gap-2 nikkud">
-          <span>🥣</span>
-          <span>קַעֲרַת הָאֹכֶל שֶׁל הַגּוּר (עֲצָמוֹת שֶׁנִּבְחֲרוּ):</span>
-        </div>
-        <div id="room3-bowl-contents" class="min-h-[68px] flex flex-wrap items-center justify-center gap-2.5">
-        </div>
-      </div>
-
-      <!-- רשימת העצמות למיון -->
-      <div id="room3-bones-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      </div>
-
       <div class="text-center mb-6">
-        <button type="button" onclick="checkRoom3Bones()"
-          class="game-btn-purple text-white font-black text-2xl px-10 py-3.5 rounded-2xl inline-flex items-center gap-2 nikkud">
-          <span>🔍</span>
-          <span>בְּדֹק אֶת הַקַּעֲרָה וְקַבֵּל אֶת קוֹד הַדֶּלֶת!</span>
+        <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-950 px-5 py-1.5 rounded-full font-extrabold text-lg border-2 border-emerald-300 mb-2 nikkud">
+          <span>🦴</span>
+          <span>חֶדֶר 3: קַעֲרַת הָעֲצָמוֹת וּמִלּוֹת הַתֶּפֶל</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black text-royal-950 nikkud">
+          הַכְנִיסוּ לַקַּעֲרָה רַק מִלִּים אֲמִתִּיּוֹת וְהַשְׁאִירוּ אֶת מִלּוֹת הַתֶּפֶל בַּצַּד!
+        </h2>
+      </div>
+
+      <!-- קערת העצמות -->
+      <div class="bg-gradient-to-b from-amber-100 to-amber-200 rounded-3xl border-4 border-amber-500 p-5 mb-6 text-center shadow-inner">
+        <div class="text-2xl font-black text-amber-950 mb-3 nikkud">🥣 קַעֲרַת הָעֲצָמוֹת הָאֲמִתִּיּוֹת:</div>
+        <div id="room3-bowl-contents" class="flex flex-wrap justify-center gap-2 min-h-[48px] items-center"></div>
+      </div>
+
+      <!-- כרטיסיות העצמות -->
+      <div id="room3-bones-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></div>
+
+      <div class="text-center mb-8">
+        <button type="button" onclick="checkRoom3Bones()" class="game-btn-gold text-royal-950 font-black text-2xl px-10 py-3.5 rounded-2xl nikkud">
+          ✅ בְּדֹק אֶת מִיּוּן הָעֲצָמוֹת
         </button>
       </div>
 
-      <!-- דלת גדולה בסוף חדר 3 -->
+      <!-- דלת החדר -->
       <div id="room3-door-stage"></div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- חדר 4: מגדל המאלפים (סידור משפטים קצרים לסיפור + עצת זהב)          -->
+    <!-- חדר 4: מגדל המאלפים (סידור סיפור + עצת זהב)                       -->
     <!-- =================================================================== -->
     <section id="screen-room-4" class="hidden bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-8 screen-enter">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-royal-100">
-        <div>
-          <span class="bg-royal-700 text-white px-4 py-1 rounded-full font-bold text-lg nikkud">חֶדֶר 4 מִתּוֹךְ 4</span>
-          <h2 class="text-3xl font-black text-royal-950 mt-1 nikkud">👑 מִגְדַּל הַמְּאַלְּפִים הָעֶלְיוֹן</h2>
-        </div>
-        <div class="bg-amber-100 px-4 py-2 rounded-2xl border-2 border-amber-400 font-bold text-amber-950 text-lg nikkud">
-          🎯 מַטָּרָה: לְסַדֵּר אֶת הַמִּשְׁפָּטִים לְסִפּוּר רָצִיף וְלִכְתֹּב עֵצַת זָהָב
-        </div>
-      </div>
-
-      <!-- חלק א: סידור 5 משפטים לסיפור שלם לפי הסדר הכרונולוגי -->
-      <div class="bg-royal-50 rounded-3xl p-5 sm:p-6 border-3 border-royal-200 mb-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-2xl font-extrabold text-royal-950 nikkud">
-            1. סַדְּרוּ אֶת הַמִּשְׁפָּטִים לְסִפּוּר שָׁלֵם (מֵהַהַתְחָלָה וְעַד הַסּוֹף):
-          </h3>
-          <button type="button" onclick="resetRoom4Story()" class="px-4 py-1.5 rounded-xl bg-white hover:bg-royal-100 text-royal-800 border-2 border-royal-300 font-bold text-lg nikkud">
-            🔄 נַקֵּה סִפּוּר
-          </button>
-        </div>
-
-        <p class="text-lg text-royal-800 mb-4 nikkud">
-          לַחֲצוּ עַל הַמִּשְׁפָּטִים מֵהַמַּחְסָן לְפִי סֵדֶר הַהִתְרַחֲשׁוּת בַּסִּפּוּר. אֶפְשָׁר לִלְחֹץ עַל מִשְׁפָּט שֶׁבְּסִפּוּר כְּדֵי לְהַחְזִיר אוֹתוֹ!
-        </p>
-
-        <!-- אזור בניית הסיפור המדורג (1 עד 5) -->
-        <div class="bg-white rounded-3xl border-3 border-royal-400 p-4 sm:p-5 mb-5 shadow-inner">
-          <div class="text-lg font-black text-royal-900 mb-3 flex items-center gap-2 nikkud">
-            <span>📖</span>
-            <span>הַסִּפּוּר שֶׁלָּנוּ לְפִי הַסֵּדֶר:</span>
-          </div>
-          <div id="room4-story-slots" class="space-y-2.5">
-          </div>
-        </div>
-
-        <!-- מחסן המשפטים המבולבלים -->
-        <div class="text-lg font-extrabold text-royal-900 mb-2 nikkud">
-          🧩 מַחְסַן הַמִּשְׁפָּטִים הַמְּבֻלְבָּלִים (לַחֲצוּ עַל הַמִּשְׁפָּט הַבָּא בַּסִּפּוּר):
-        </div>
-        <div id="room4-sentences-pool" class="space-y-2.5">
-        </div>
-      </div>
-
-      <!-- חלק ב: כתיבת עצת זהב אישית עם כפתורי השראה -->
-      <div class="bg-amber-50 rounded-3xl p-5 sm:p-6 border-3 border-amber-300 mb-6">
-        <h3 class="text-2xl font-extrabold text-amber-950 mb-2 nikkud">
-          2. עֵצַת הַזָּהָב שֶׁלִּי לְאִלּוּף כְּלָבִים ✍️
-        </h3>
-        <p class="text-lg sm:text-xl text-amber-900 mb-3 nikkud">
-          כִּתְבוּ עֵצָה טוֹבָה אַחַת שֶׁתּוֹפִיעַ עַל הַתְּעוּדָה שֶׁלָּכֶם! אֶפְשָׁר לְהֵעָזֵר בַּמִּלִּים שֶׁלְּמַטָּה:
-        </p>
-
-        <div class="flex flex-wrap gap-2 mb-3">
-          <button type="button" onclick="appendStarterPhrase('חָשׁוּב לָתֵת לַכֶּלֶב ')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg nikkud">+ חָשׁוּב לָתֵת לַכֶּלֶב</button>
-          <button type="button" onclick="appendStarterPhrase('סַבְלָנוּת וְאַהֲבָה ')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg nikkud">+ סַבְלָנוּת וְאַהֲבָה</button>
-          <button type="button" onclick="appendStarterPhrase('חִזּוּק חִיּוּבִי וּפְרָס ')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg nikkud">+ חִזּוּק חִיּוּבִי וּפְרָס</button>
-          <button type="button" onclick="appendStarterPhrase('מַיִם טְרִיִּים וְטִיּוּלִים!')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg nikkud">+ מַיִם טְרִיִּים וְטִיּוּלִים!</button>
-        </div>
-
-        <textarea id="room4-golden-tip" rows="2" placeholder="הַקְלִידוּ כָּאן אֶת עֵצַת הַזָּהָב שֶׁלָּכֶם..."
-          class="w-full text-xl sm:text-2xl p-4 rounded-2xl border-3 border-amber-400 focus:border-royal-700 focus:outline-none bg-white font-semibold text-royal-950"></textarea>
-      </div>
-
       <div class="text-center mb-6">
-        <button type="button" onclick="checkRoom4StoryAndTip()"
-          class="game-btn-purple text-white font-black text-2xl px-10 py-3.5 rounded-2xl inline-flex items-center gap-2 nikkud">
-          <span>🔍</span>
-          <span>בְּדֹק סִפּוּר וְעֵצָה וְקַבֵּל אֶת הַקּוֹד!</span>
+        <div class="inline-flex items-center gap-2 bg-rose-100 text-rose-950 px-5 py-1.5 rounded-full font-extrabold text-lg border-2 border-rose-300 mb-2 nikkud">
+          <span>👑</span>
+          <span>חֶדֶר 4: מִגְדַּל הַמְּאַלְּפִים</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black text-royal-950 nikkud">
+          סַדְּרוּ אֶת מִשְׁפְּטֵי הַסִּפּוּר לְפִי הַסֵּדֶר וְכִתְבוּ עֵצַת זָהָב לַתְּעוּדָה!
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- סדר הסיפור -->
+        <div class="storybook-page rounded-3xl border-3 border-amber-400 p-5 shadow-md">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-2xl font-black text-royal-950 nikkud">📖 הַסִּפּוּר לְפִי הַסֵּדֶר:</h3>
+            <button type="button" onclick="resetRoom4Story()" class="px-3 py-1 rounded-xl bg-white hover:bg-gray-100 border-2 border-gray-300 font-bold text-sm nikkud">
+              🔄 נַקֵּה
+            </button>
+          </div>
+          <div id="room4-story-slots" class="space-y-3"></div>
+        </div>
+
+        <!-- מחסן המשפטים -->
+        <div class="bg-royal-50 rounded-3xl border-3 border-royal-300 p-5 shadow-md">
+          <h3 class="text-2xl font-black text-royal-950 mb-3 nikkud">🧩 מַחְסַן הַמִּשְׁפָּטִים:</h3>
+          <div id="room4-sentences-pool" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- עצת זהב -->
+      <div class="bg-amber-50 rounded-3xl border-3 border-amber-400 p-5 mb-6">
+        <label for="room4-golden-tip" class="block text-2xl font-black text-amber-950 mb-2 nikkud">
+          💡 עֵצַת הַזָּהָב שֶׁלָּכֶם לְאִלּוּף כְּלָבִים (תּוֹפִיעַ עַל הַתְּעוּדָה!):
+        </label>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button type="button" onclick="appendStarterPhrase('חָשׁוּב לָתֵת לַגּוּר פְּרָס כְּשֶׁהוּא מַקְשִׁיב.')" class="px-3 py-1 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-300 text-sm font-bold nikkud">+ חָשׁוּב לָתֵת לַגּוּר פְּרָס כְּשֶׁהוּא מַקְשִׁיב</button>
+          <button type="button" onclick="appendStarterPhrase('כְּדַאי לְדַבֵּר אֶל הַכֶּלֶב בְּסַבְלָנוּת וּבְרֹךְ.')" class="px-3 py-1 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-300 text-sm font-bold nikkud">+ כְּדַאי לְדַבֵּר אֶל הַכֶּלֶב בְּסַבְלָנוּת וּבְרֹךְ</button>
+          <button type="button" onclick="appendStarterPhrase('תָּמִיד לְתַרְגֵּל עִם הַגּוּר בְּאַהֲבָה וּבְשִׂמְחָה.')" class="px-3 py-1 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-300 text-sm font-bold nikkud">+ תָּמִיד לְתַרְגֵּל עִם הַגּוּר בְּאַהֲבָה וּבְשִׂמְחָה</button>
+        </div>
+        <textarea id="room4-golden-tip" rows="2" placeholder="כִּתְבוּ כָּאן עֵצָה טוֹבָה לְאִלּוּף גּוּרִים..."
+          class="w-full p-4 rounded-2xl border-2 border-amber-400 text-xl font-bold text-royal-950 focus:outline-none focus:border-royal-600"></textarea>
+      </div>
+
+      <div class="text-center mb-8">
+        <button type="button" onclick="checkRoom4StoryAndTip()" class="game-btn-gold text-royal-950 font-black text-2xl px-10 py-3.5 rounded-2xl nikkud">
+          ✅ בְּדֹק אֶת הַסִּפּוּר וְשְׁמֹר עֵצָה
         </button>
       </div>
 
-      <!-- דלת גדולה בסוף חדר 4 -->
+      <!-- דלת החדר -->
       <div id="room4-door-stage"></div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- מסך ניצחון ותעודות הסמכה אישיות נפרדות לכל משתתף/ת                -->
+    <!-- מסך ניצחון ותעודות הצטיינות                                         -->
     <!-- =================================================================== -->
-    <section id="screen-victory" class="hidden screen-enter">
-      <div class="bg-white/95 backdrop-blur-md rounded-3xl border-4 border-gold-400 shadow-2xl p-6 text-center mb-6 no-print">
-        <div class="text-5xl mb-2">🎉👑🐶🎊</div>
-        <h2 class="text-3xl sm:text-4xl font-black text-royal-950 mb-1 nikkud">
-          כָּל הַכָּבוֹד! אֲסַפְתֶּם אֶת כָּל 4 מַפְתְּחוֹת הַזָּהָב וּפְתַחְתֶּם אֶת שַׁעַר הַמֶּלֶךְ!
+    <section id="screen-victory" class="hidden space-y-8 screen-enter">
+      <div class="bg-gradient-to-b from-royal-900 to-royal-950 text-white rounded-3xl border-4 border-gold-400 shadow-2xl p-6 sm:p-10 text-center no-print">
+        <div class="text-6xl mb-3">🎉👑🗝️</div>
+        <h2 class="font-serif text-4xl sm:text-5xl font-black text-gold-300 mb-3 nikkud">
+          כָּל הַכָּבוֹד! פְּצַחְתֶּם אֶת הַטִּירָה הַמַּלְכוּתִית!
         </h2>
-        <p class="text-xl text-royal-800 nikkud">
-          לְכָל מִשְׁתַּתֵּף וּמִשְׁתַּתֶּפֶת הוּכְנָה תְּעוּדָה אִישִׁית נִפְרֶדֶת. לַחֲצוּ עַל כַּפְתּוֹר הַהַדְפָּסָה שֶׁל כָּל תְּעוּדָה:
+        <p class="text-xl text-royal-100 mb-6 nikkud">
+          הִנֵּה תְּעוּדוֹת הַהַצְטַיְּנוּת הָאִישִׁיּוֹת שֶׁלָּכֶם. נִתָּן לְהַדְפִּיס כָּל תְּעוּדָה בְּנִפְרָד!
         </p>
+        <div class="flex flex-wrap justify-center gap-4">
+          <button type="button" onclick="openCastleMap()" class="px-7 py-3 rounded-2xl bg-royal-800 hover:bg-royal-700 text-white font-bold text-xl border-2 border-royal-500 nikkud">
+            🗺️ חֲזָרָה לְמַפַּת הַטִּירָה
+          </button>
+          <button type="button" onclick="restartWholeGame()" class="game-btn-gold text-royal-950 font-black text-xl px-8 py-3 rounded-2xl nikkud">
+            🔄 מִשְׂחָק חָדָשׁ
+          </button>
+        </div>
       </div>
 
-      <!-- מכולה לתעודות הנפרדות -->
-      <div id="certificates-list-container" class="space-y-8">
-      </div>
-
-      <!-- כפתורי ניווט כלליים בסיום -->
-      <div class="flex flex-wrap justify-center gap-4 mt-8 no-print">
-        <button type="button" onclick="openInstructionsPage()"
-          class="px-7 py-4 rounded-3xl bg-amber-100 hover:bg-amber-200 text-royal-950 font-bold text-xl border-3 border-amber-400 inline-flex items-center gap-2 nikkud">
-          <span>📜</span>
-          <span>הוֹרָאוֹת הַמִּשְׂחָק</span>
-        </button>
-
-        <button type="button" onclick="openCastleMap()"
-          class="px-7 py-4 rounded-3xl bg-white hover:bg-royal-50 text-royal-950 font-bold text-xl border-3 border-royal-400 inline-flex items-center gap-2 nikkud">
-          <span>🏰</span>
-          <span>חֲזָרָה לְמַפַּת הַטִּירָה</span>
-        </button>
-
-        <button type="button" onclick="restartWholeGame()"
-          class="game-btn-purple text-white font-bold text-xl px-7 py-4 rounded-3xl inline-flex items-center gap-2 nikkud">
-          <span>🔁</span>
-          <span>מִשְׂחָק חָדָשׁ</span>
-        </button>
-      </div>
+      <div id="certificates-list-container" class="space-y-8"></div>
     </section>
 
   </div>
@@ -777,7 +732,6 @@
       soundOn: true,
       keys: [false, false, false, false],
       doorOpened: [false, false, false, false],
-      treats: 0,
       activePyramidIdx: 0,
       pyramidSteps: [1, 1, 1, 1],
       pyramidQuestionOpen: [false, false, false, false],
@@ -1259,6 +1213,12 @@
         after: ' אֲמִתִּי.',
         options: ['זֶמֶר', 'זַמָּר'],
         correctIdx: 1
+      },
+      {
+        before: '10. הַכֶּלֶב שֶׁהִצְלִיחַ בְּכָל הַמְּשִׂימוֹת הוּא ...',
+        after: ' אֲמִתִּי!',
+        options: ['אַלּוּף', 'אִלּוּף'],
+        correctIdx: 0
       }
     ];
 
@@ -1418,6 +1378,12 @@
         namesEl.textContent = state.players.map(p => p.name).join(', ');
       }
 
+      const puppy = PUPPIES[state.puppyKey] || PUPPIES.boni;
+      const traitEl = document.getElementById('hud-dog-trait');
+      if (traitEl) {
+        traitEl.textContent = `${puppy.name} – ${puppy.trait}`;
+      }
+
       const keysRack = document.getElementById('hud-keys-rack');
       if (keysRack) {
         keysRack.innerHTML = state.keys.map((hasKey, i) => `
@@ -1425,10 +1391,6 @@
         `).join('');
       }
 
-      const treatsEl = document.getElementById('hud-treats-count');
-      if (treatsEl) treatsEl.textContent = state.treats;
-
-      const puppy = PUPPIES[state.puppyKey] || PUPPIES.boni;
       document.querySelectorAll('.companion-name-span').forEach(el => {
         el.textContent = puppy.name;
       });
@@ -1506,7 +1468,7 @@
         if (nameVal) {
           collected.push({ name: nameVal, gender: genderVal });
         } else if (i === 0 && rows.length === 1) {
-          collected.push({ name: genderVal === 'boy' ? 'מְאַלֵּף מֻצְטַיָּן' : 'מְאַלֶּפֶת מֻצְטַיֶּנֶת', gender: genderVal });
+          collected.push({ name: genderVal === 'boy' ? 'מְאַלֵּף מִצְטַיֵּן' : 'מְאַלֶּפֶת מִצְטַיֶּנֶת', gender: genderVal });
         }
       });
 
@@ -1670,19 +1632,15 @@
       state.doorOpened[roomIdx] = true;
       if (!state.keys[roomIdx]) {
         state.keys[roomIdx] = true;
-        state.treats += 3;
       }
       playCastleDoorSound();
       updateHUD();
       const leaf = document.getElementById(`door-leaf-${roomIdx}`);
       if (leaf) leaf.classList.add('is-open');
-      showToast('🎉 הַדֶּלֶת הַגְּדוֹלָה נִפְתְּחָה! קִבַּלְתֶּם מַפְתֵּחַ זָהָב וְ־3 חֲטִיפֵי אִלּוּף!', 'success');
+      showToast('🎉 הַדֶּלֶת הַגְּדוֹלָה נִפְתְּחָה! קִבַּלְתֶּם מַפְתֵּחַ זָהָב! חוֹזְרִים לְמַפַּת הַטִּירָה...', 'success');
       setTimeout(() => {
-        if (roomIdx === 0) renderBigRoomDoor(0, state.pyramidsDone.every(Boolean), 'room1-door-stage');
-        if (roomIdx === 1) renderBigRoomDoor(1, state.r2UnlockedCode, 'room2-door-stage');
-        if (roomIdx === 2) renderBigRoomDoor(2, state.r3UnlockedCode, 'room3-door-stage');
-        if (roomIdx === 3) renderBigRoomDoor(3, state.r4UnlockedCode, 'room4-door-stage');
-      }, 650);
+        openCastleMap();
+      }, 1500);
     }
 
     // =========================================================================
@@ -1789,66 +1747,107 @@
       }
 
       const allDone = state.pyramidsDone.every(Boolean);
-      const lockPanel = document.getElementById('room1-lock-panel');
-      if (lockPanel) {
-        if (allDone) {
-          lockPanel.classList.remove('hidden');
-          renderRoom1CodeBoard();
-        } else {
-          lockPanel.classList.add('hidden');
-        }
-      }
 
       renderBigRoomDoor(0, allDone, 'room1-door-stage');
     }
 
+    const ROOM1_CODE_LETTERS = ['א', 'ל', 'ו', 'ף'];
+
     function selectPyramid(idx) {
       state.activePyramidIdx = idx;
-      playTone(480, 0.12);
+      playTone(480 + idx * 35, 0.1);
       renderRoom1();
     }
 
     function advancePyramid() {
       const idx = state.activePyramidIdx;
       const pyr = PYRAMIDS_DATA[idx];
+      if (!pyr) return;
+
       if (state.pyramidsDone[idx]) {
-        const nextIdx = state.pyramidsDone.findIndex(d => !d);
-        if (nextIdx !== -1) {
-          state.activePyramidIdx = nextIdx;
-          renderRoom1();
+        const nextPending = state.pyramidsDone.findIndex(done => !done);
+        if (nextPending !== -1) {
+          selectPyramid(nextPending);
         }
         return;
       }
 
       if (state.pyramidSteps[idx] < pyr.lines.length) {
-        state.pyramidSteps[idx] += 1;
-        playTone(460 + state.pyramidSteps[idx] * 45, 0.12);
+        state.pyramidSteps[idx]++;
+        playTone(500 + state.pyramidSteps[idx] * 35, 0.12);
+        renderRoom1();
       } else {
         state.pyramidQuestionOpen[idx] = true;
-        playTone(620, 0.14);
+        playTone(620, 0.15);
+        renderRoom1();
       }
-      renderRoom1();
     }
 
     function answerPyramidQuestion(pyrIdx, optIdx) {
       const pyr = PYRAMIDS_DATA[pyrIdx];
-      state.pyramidAnsweredIdx[pyrIdx] = optIdx;
+      if (!pyr) return;
 
+      state.pyramidAnsweredIdx[pyrIdx] = optIdx;
       if (optIdx === pyr.correctIdx) {
         state.pyramidsDone[pyrIdx] = true;
-        state.pyramidQuestionOpen[pyrIdx] = false;
-        state.treats += 1;
         playSuccessSound();
         updateHUD();
-        showToast(`✅ תשובה נכונה! גִּלִּיתֶם אֶת הָאוֹת "${pyr.letter}" וְקִבַּלְתֶּם חֲטִיף אִלּוּף!`, 'success');
-        const nextIdx = state.pyramidsDone.findIndex(d => !d);
-        if (nextIdx !== -1) {
-          state.activePyramidIdx = nextIdx;
-        }
+        showToast(`✅ מְצֻיָּן! הָאוֹת שֶׁנִּחְשְׂפָה הִיא: ${pyr.letter}`, 'success');
       } else {
         playErrorSound();
-        showToast('❌ יֵשׁ מִשְׁפָּטִים עִם סִמּוּן ❌. תַּקְּנוּ אוֹתָם וּבִדְקוּ שׁוּב!', 'error');
+        showToast('❌ לֹא נָכוֹן, נַסּוּ שׁוּב!', 'error');
       }
+      renderRoom1();
+    }
+
+    function renderRoom1CodeBoard() {
+      const slotsEl = document.getElementById('room1-code-slots');
+      const btnsEl = document.getElementById('room1-letter-buttons');
+      if (!slotsEl || !btnsEl) return;
+
+      slotsEl.innerHTML = [0, 1, 2, 3].map(i => {
+        const ch = state.r1EnteredCode[i] || '';
+        return `<div class="w-16 h-16 rounded-2xl border-3 ${ch ? 'bg-gold-200 border-amber-600' : 'bg-white border-amber-300'} flex items-center justify-center text-3xl font-black text-royal-950 shadow-inner">${ch}</div>`;
+      }).join('');
+
+      const scrambled = ['ו', 'א', 'ף', 'ל'];
+      btnsEl.innerHTML = scrambled.map(ch => `
+        <button type="button" onclick="pickRoom1Letter('${ch}')"
+          class="w-16 h-16 rounded-2xl bg-white hover:bg-amber-100 border-3 border-amber-400 text-3xl font-black text-royal-950 shadow transition">
+          ${ch}
+        </button>
+      `).join('');
+    }
+
+    function pickRoom1Letter(ch) {
+      if (state.r1EnteredCode.length >= 4) return;
+      state.r1EnteredCode.push(ch);
+      playTone(540 + state.r1EnteredCode.length * 40, 0.1);
+      renderRoom1CodeBoard();
+    }
+
+    function resetRoom1Code() {
+      state.r1EnteredCode = [];
+      playTone(360, 0.1);
+      renderRoom1CodeBoard();
+    }
+
+    function solveRoom1() {
+      const typed = state.r1EnteredCode.join('');
+      if (typed === 'אלוף') {
+        playSuccessSound();
+        showToast('✅ מְצֻיָּן! הַמִּלָּה הַסּוֹדִית הִיא אִלּוּף! הַקְלִידוּ אוֹתָהּ עַכְשָׁו לְיַד הַדֶּלֶת לְמַטָּה כְּדֵי לִפְתֹּחַ!', 'success');
+      } else {
+        playErrorSound();
+        showToast('❌ סֵדֶר הָאוֹתִיּוֹת אֵינוֹ נָכוֹן. נַסּוּ שׁוּב (רֶמֶז: אִלּוּף)!', 'error');
+      }
+    }
+
+    function ensureRoom2Order() {
+      if (state.r2Order.length === ROOM2_HOMOGRAPHS.length) return;
+      state.r2Order = ROOM2_HOMOGRAPHS.map(() => {
+        return Math.random() < 0.5 ? [0, 1] : [1, 0];
+      });
     }
 
     function renderRoom2() {
@@ -1914,7 +1913,7 @@
     function checkRoom2Words() {
       if (state.r2Choices.filter(v => v !== undefined).length < ROOM2_HOMOGRAPHS.length) {
         playErrorSound();
-        showToast('❌ בְּבַקָּשָׁה בַּחֲרוּ מִלָּה מְנֻקֶּדֶת לְכָל 9 הַמִּשְׁפָּטִים לִפְנֵי הַבְּדִיקָה!', 'error');
+        showToast(`❌ בְּבַקָּשָׁה בַּחֲרוּ מִלָּה מְנֻקֶּדֶת לְכָל ${ROOM2_HOMOGRAPHS.length} הַמִּשְׁפָּטִים לִפְנֵי הַבְּדִיקָה!`, 'error');
         return;
       }
 
@@ -2107,7 +2106,7 @@
     function appendStarterPhrase(phrase) {
       const textarea = document.getElementById('room4-golden-tip');
       if (!textarea) return;
-      textarea.value = (textarea.value + ' ' + phrase).trimStart();
+      textarea.value = phrase;
       textarea.focus();
       playTone(600, 0.1);
     }
@@ -2167,11 +2166,11 @@
       container.innerHTML = state.players.map((player, idx) => {
         const isBoy = player.gender === 'boy';
         const certTitle = isBoy
-          ? 'תְּעוּדַת מְאַלֵּף כְּלָבִים מֻצְטַיָּן'
-          : 'תְּעוּדַת מְאַלֶּפֶת כְּלָבִים מֻצְטַיֶּנֶת';
+          ? 'תְּעוּדַת מְאַלֵּף כְּלָבִים מִצְטַיֵּן'
+          : 'תְּעוּדַת מְאַלֶּפֶת כְּלָבִים מִצְטַיֶּנֶת';
         const bodyText = isBoy
-          ? `תְּעוּדָה זוֹ מֻעֲנֶקֶת בְּגַאֲוָה לְ־<strong>${player.name}</strong> עַל שֶׁהִשְׁלִים בְּהַצְלָחָה אֶת כָּל אַרְבַּעַת חַדְרֵי הַטִּירָה הַמַּלְכוּתִית, פָּתַר אֶת כָּל מְשִׂימוֹת הַשָּׂפָה וְהַקְּרִיאָה, וְהִפְגִּין יֶדַע וְאַהֲבָה רַבָּה לְאִלּוּף כְּלָבִים יַחַד עִם הַגּוּר <strong>${puppy.name}</strong>.`
-          : `תְּעוּדָה זוֹ מֻעֲנֶקֶת בְּגַאֲוָה לְ־<strong>${player.name}</strong> עַל שֶׁהִשְׁלִימָה בְּהַצְלָחָה אֶת כָּל אַרְבַּעַת חַדְרֵי הַטִּירָה הַמַּלְכוּתִית, פָּתְרָה אֶת כָּל מְשִׂימוֹת הַשָּׂפָה וְהַקְּרִיאָה, וְהִפְגִּינָה יֶדַע וְאַהֲבָה רַבָּה לְאִלּוּף כְּלָבִים יַחַד עִם הַגּוּר <strong>${puppy.name}</strong>.`;
+          ? `תְּעוּדָה זוֹ מֻעֲנֶקֶת בְּגַאֲוָה לְ:<br/><span class="block text-3xl sm:text-4xl font-black text-royal-950 my-2">${player.name}</span>עַל שֶׁהִשְׁלִים בְּהַצְלָחָה אֶת כָּל אַרְבַּעַת חַדְרֵי הַטִּירָה הַמַּלְכוּתִית, פָּתַר אֶת כָּל מְשִׂימוֹת הַשָּׂפָה וְהַקְּרִיאָה, וְהִפְגִּין יֶדַע וְאַהֲבָה רַבָּה לְאִלּוּף כְּלָבִים יַחַד עִם הַגּוּר <strong>${puppy.name}</strong>.`
+          : `תְּעוּדָה זוֹ מֻעֲנֶקֶת בְּגַאֲוָה לְ:<br/><span class="block text-3xl sm:text-4xl font-black text-royal-950 my-2">${player.name}</span>עַל שֶׁהִשְׁלִימָה בְּהַצְלָחָה אֶת כָּל אַרְבַּעַת חַדְרֵי הַטִּירָה הַמַּלְכוּתִית, פָּתְרָה אֶת כָּל מְשִׂימוֹת הַשָּׂפָה וְהַקְּרִיאָה, וְהִפְגִּינָה יֶדַע וְאַהֲבָה רַבָּה לְאִלּוּף כְּלָבִים יַחַד עִם הַגּוּר <strong>${puppy.name}</strong>.`;
 
         return `
           <div id="cert-card-${idx}" class="bg-gradient-to-b from-amber-50 via-yellow-50 to-amber-100 rounded-3xl border-8 border-double border-amber-500 shadow-2xl p-6 sm:p-10 text-center relative">
@@ -2198,7 +2197,6 @@
 
             <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t-2 border-amber-300 text-lg font-bold text-royal-900 nikkud">
               <span>📅 תַּאֲרִיךְ: ${today}</span>
-              <span>🦴 חֲטִיפֵי אִלּוּף: ${state.treats}</span>
               <span>🐾 חֲתִימַת הַטִּירָה: מֻסְמָךְ/ת רִשְׁמִית</span>
             </div>
 
@@ -2241,7 +2239,6 @@
     function restartWholeGame() {
       state.keys = [false, false, false, false];
       state.doorOpened = [false, false, false, false];
-      state.treats = 0;
       state.activePyramidIdx = 0;
       state.pyramidSteps = [1, 1, 1, 1];
       state.pyramidQuestionOpen = [false, false, false, false];
